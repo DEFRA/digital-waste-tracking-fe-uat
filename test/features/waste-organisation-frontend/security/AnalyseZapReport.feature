@@ -1,4 +1,4 @@
-@issue=DR-48 @zap
+@issue=DR-48 @issue=DWTSPI-582 @zap
 Feature: Analyse security report
  
   Scenario: Analyse zap security report for any High risk issues
