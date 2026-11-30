@@ -595,3 +595,11 @@ Padmaja, 2026-11-26 13:34 UTC, on e64bb37acaf6
 The v1.1 upload and update features no longer carry `@debug`. Debug runs stay `DEBUG=true` and one `--spec`. The update feature no longer keeps the commented `@env_dev` and `@env_test` scenarios. `@env_*` is not part of the filter. The live scenarios stay `@defra-id-stub`, with `@issue=DR-82` on the feature and `@issue=DR-200` on the upload error outline.
 
 Covers: `.cursor/rules/test-framework.mdc`.
+
+## 85. An invalid browser session fails the scenario
+
+Padmaja, 2026-11-27 15:37 UTC, on 21b6f7ac080f
+
+`afterCommand` on the grid, local Chrome, and BrowserStack remembers `invalid session id`. `beforeScenario` clears that memory after `reloadSession`, so closing the previous browser does not fail the scenario. A later command, such as finding an element, still does. `afterScenario` releases pooled users, takes the failure screenshot, and expires stub users, then throws that error. Allure records the After hook as a failure. The scenario is not retried.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
