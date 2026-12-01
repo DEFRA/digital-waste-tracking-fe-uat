@@ -595,3 +595,11 @@ Padmaja, 2026-11-26 13:34 UTC, on e64bb37acaf6
 The v1.1 upload and update features no longer carry `@debug`. Debug runs stay `DEBUG=true` and one `--spec`. The update feature no longer keeps the commented `@env_dev` and `@env_test` scenarios. `@env_*` is not part of the filter. The live scenarios stay `@defra-id-stub`, with `@issue=DR-82` on the feature and `@issue=DR-200` on the upload error outline.
 
 Covers: `.cursor/rules/test-framework.mdc`.
+
+## 85. Client-sync calls can use AWS STS tokens
+
+John Gillett, 2026-11-30 14:36 UTC, on 21b6f7ac080f
+
+`CLIENT_SYNC_STS_AUDIENCE` makes the client-sync API client send an AWS STS web identity token for that audience instead of basic auth, as CDP's service-to-service auth (DWTSPI-551). On CDP the token names this suite's role; locally, the shared compose's `aws-sts-stub` names `AWS_ACCESS_KEY_ID`. Unset keeps basic auth. `test/utils/sts-token.js` caches each token and renews it a minute before it expires. Bearer tokens are now always redacted from the Allure request headers, as they're live credentials. Adds `@aws-sdk/client-sts`.
+
+Covers: `.cursor/rules/config-and-paths.mdc`.
