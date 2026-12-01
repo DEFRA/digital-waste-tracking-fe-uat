@@ -37,6 +37,17 @@ export async function openZapSession(testEnv, testConfig) {
     log.info(
       `ZAP proxy excludes applied (${excludeRegexes.length}). Registered: ${registered.join(', ')}`
     )
+
+    const alertFilters = testConfig.zapGlobalAlertFilters
+    for (const filter of alertFilters) {
+      const response = await zap.addGlobalAlertFilter(filter)
+      if (response.statusCode !== 200 || response.json?.Result !== 'OK') {
+        throw new Error(
+          `ZAP addGlobalAlertFilter failed for ${JSON.stringify(filter)}: status=${response.statusCode} body=${JSON.stringify(response.json)}`
+        )
+      }
+    }
+    log.info(`ZAP global alert filters applied (${alertFilters.length})`)
   } finally {
     await zap.close()
   }
