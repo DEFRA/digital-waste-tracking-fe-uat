@@ -134,6 +134,15 @@ export class TestConfig {
   }
 
   /**
+   * Global alert filters, e.g. `{ ruleId: '10096', newLevel: '-1', url: '...', urlIsRegex: true }`.
+   * `newLevel: '-1'` marks the matching alerts as false positives without disabling the rule.
+   * @returns {import('../utils/apis/zap-api.js').GlobalAlertFilter[]}
+   */
+  get zapGlobalAlertFilters() {
+    return this.#list('zapGlobalAlertFilters') ?? []
+  }
+
+  /**
    * @param {string} key
    * @returns {never}
    */

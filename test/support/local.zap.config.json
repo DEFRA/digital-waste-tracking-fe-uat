@@ -22,5 +22,13 @@
     "http://floci-az:4577.*",
     "http://floci-sts:4566.*",
     "http://floci-sts:4599.*"
+  ],
+  "zapGlobalAlertFilters": [
+    {
+      "ruleId": "10096",
+      "newLevel": "-1",
+      "url": ".*/stylesheets/application\\.scss.*",
+      "urlIsRegex": true
+    }
   ]
 }
