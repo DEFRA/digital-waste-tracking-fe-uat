@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { BaseAPI } from './base-api.js'
+import { stsToken } from '../sts-token.js'
 
 /** Default tenant service used by client-sync UAT flows. */
 export const DEFAULT_TENANT_SERVICE_NAME = 'waste-movement-external-api'
@@ -27,7 +28,7 @@ export class WasteMovementClientSyncAPI extends BaseAPI {
   async getClients(tenantServiceName = DEFAULT_TENANT_SERVICE_NAME) {
     const { statusCode, headers, json } = await this.get(
       `/clients/${encodeURIComponent(tenantServiceName)}`,
-      this.#requestHeaders()
+      await this.#requestHeaders()
     )
     return { statusCode, headers, json }
   }
@@ -48,20 +49,24 @@ export class WasteMovementClientSyncAPI extends BaseAPI {
   ) {
     const { statusCode, headers, json } = await this.delete(
       `/clients/${encodeURIComponent(tenantServiceName)}/${encodeURIComponent(clientId)}`,
-      this.#requestHeaders(),
+      await this.#requestHeaders(),
       returnsNoContent
     )
     return { statusCode, headers, json }
   }
 
   /**
-   * Basic auth for the tenant, plus the CDP API key when one is set.
-   * @returns {Record<string, string>}
+   * An STS token when CLIENT_SYNC_STS_AUDIENCE is set, basic auth for the tenant
+   * otherwise, plus the CDP API key when one is set.
+   * @returns {Promise<Record<string, string>>}
    */
-  #requestHeaders() {
+  async #requestHeaders() {
+    const audience = this.testEnv.clientSyncStsAudience
     const credentials = `${DEFAULT_TENANT_SERVICE_NAME}:${this.testEnv.serviceAuthPassword}`
     const requestHeaders = {
-      Authorization: `Basic ${Buffer.from(credentials).toString('base64')}`,
+      Authorization: audience
+        ? `Bearer ${await stsToken(audience)}`
+        : `Basic ${Buffer.from(credentials).toString('base64')}`,
       'x-cdp-request-id': randomUUID()
     }
     const apiKey = this.testEnv.cdpDevApiKey ?? this.testEnv.xApiKey

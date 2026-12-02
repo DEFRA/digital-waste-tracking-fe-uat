@@ -1,6 +1,20 @@
 import allure, { addLink, addTag } from '@wdio/allure-reporter'
 
 /**
+ * A copy of the headers with bearer tokens redacted, as they're live credentials.
+ * @param {Object} headers - Request headers
+ * @returns {Object}
+ */
+function redactBearerTokens(headers) {
+  return Object.fromEntries(
+    Object.entries(headers ?? {}).map(([key, value]) => [
+      key,
+      String(value).startsWith('Bearer ') ? '[REDACTED]' : value
+    ])
+  )
+}
+
+/**
  * Log API request details to Allure report
  * @param {string} method - HTTP method (GET, POST, PUT, etc.)
  * @param {string} endpoint - API endpoint path
@@ -24,7 +38,7 @@ export async function logAllureRequest(
     allure.addAttachment('Request URL', url, 'text/plain')
     allure.addAttachment(
       'Request Headers',
-      JSON.stringify(headers, null, 2),
+      JSON.stringify(redactBearerTokens(headers), null, 2),
       'application/json'
     )
     if (httpProxy) {

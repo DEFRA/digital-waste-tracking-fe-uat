@@ -82,6 +82,14 @@ export class TestEnv {
     return process.env.SERVICE_AUTH_PASSWORD
   }
 
+  /**
+   * The audience to call client-sync with an AWS STS token for, instead of basic auth.
+   * @returns {string|undefined}
+   */
+  get clientSyncStsAudience() {
+    return process.env.CLIENT_SYNC_STS_AUDIENCE
+  }
+
   /** @returns {string|undefined} */
   get cdpDevApiKey() {
     return process.env.CDP_DEV_API_KEY

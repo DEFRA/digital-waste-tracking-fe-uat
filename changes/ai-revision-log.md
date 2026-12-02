@@ -603,3 +603,10 @@ Padmaja, 2026-11-27 15:37 UTC, on 21b6f7ac080f
 `afterCommand` on the grid, local Chrome, and BrowserStack remembers `invalid session id`. `beforeScenario` clears that memory after `reloadSession`, so closing the previous browser does not fail the scenario. A later command, such as finding an element, still does. `afterScenario` releases pooled users, takes the failure screenshot, and expires stub users, then throws that error. Allure records the After hook as a failure. The scenario is not retried.
 
 Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+## 85. Client-sync calls can use AWS STS tokens
+
+John Gillett, 2026-11-30 14:36 UTC, on 21b6f7ac080f
+
+`CLIENT_SYNC_STS_AUDIENCE` makes the client-sync API client send an AWS STS web identity token for that audience instead of basic auth, as CDP's service-to-service auth (DWTSPI-551). On CDP the token names this suite's role; locally, the shared compose's `aws-sts-stub` names `AWS_ACCESS_KEY_ID`. Unset keeps basic auth. `test/utils/sts-token.js` caches each token and renews it a minute before it expires. Bearer tokens are now always redacted from the Allure request headers, as they're live credentials. Adds `@aws-sdk/client-sts`.
+
+Covers: `.cursor/rules/config-and-paths.mdc`.
