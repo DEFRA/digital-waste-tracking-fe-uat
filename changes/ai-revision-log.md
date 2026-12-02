@@ -659,3 +659,11 @@ Amir Intisar (Equal Experts), 2026-11-26 22:50 UTC, on aaa22117debb
 `ApiFactory` rewrites client-sync to `https://ephemeral-protected.api.<environment>.cdp-int.defra.cloud/dwt-client-sync` whenever `xapikey` is set, including when `ENVIRONMENT` is `local`. That matches the organisation backend and movement backend URLs. `DWT_CLIENT_SYNC_SERVICE_URL` does not apply on that path.
 
 Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 93. ZAP alert filters post as form fields
+
+Lewis Magri, 2026-12-02 16:55 UTC, on 68d82f8d5e4b
+
+`addGlobalAlertFilter` posts `application/x-www-form-urlencoded` fields. `ZapApi` sends `ZAP_API_KEY` as the `X-ZAP-API-Key` header on every request. `#endpoint` no longer adds `apikey` to the query string. `GlobalAlertFilter` is the typedef in `test-config.js`. `zapGlobalAlertFilters` returns that array from the support file and no longer goes through `#list`.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`, `.cursor/rules/config-and-paths.mdc`.
