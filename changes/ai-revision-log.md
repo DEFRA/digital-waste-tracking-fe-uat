@@ -603,3 +603,11 @@ John Gillett, 2026-11-30 14:36 UTC, on 21b6f7ac080f
 `CLIENT_SYNC_STS_AUDIENCE` makes the client-sync API client send an AWS STS web identity token for that audience instead of basic auth, as CDP's service-to-service auth (DWTSPI-551). On CDP the token names this suite's role; locally, the shared compose's `aws-sts-stub` names `AWS_ACCESS_KEY_ID`. Unset keeps basic auth. `test/utils/sts-token.js` caches each token and renews it a minute before it expires. Bearer tokens are now always redacted from the Allure request headers, as they're live credentials. Adds `@aws-sdk/client-sts`.
 
 Covers: `.cursor/rules/config-and-paths.mdc`.
+
+## 86. Gherkin authoring guidance for frontend UAT
+
+Tahir Bashir, 2026-12-02 09:59 UTC, on 329d19063db4
+
+Adds a scoped Cursor rule for writing and reviewing frontend UAT scenarios. The spreadsheet update example shows both login tags and reuses the existing processing and WTID outcome steps. The framework rule now limits its instruction to leave scenarios, step definitions and page objects alone to runner or configuration-only changes.
+
+Covers: `.cursor/rules/gherkin-authoring.mdc`, `.cursor/rules/test-framework.mdc`.

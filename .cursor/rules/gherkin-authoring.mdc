@@ -1,0 +1,30 @@
+---
+description: Writing and reviewing Cucumber scenarios, step definitions, and page objects for frontend UAT.
+globs: ["test/**/*.feature", "test/step-definitions/**/*.js", "test/page-objects/**/*.js"]
+alwaysApply: false
+---
+
+# Writing frontend UAT scenarios
+
+- Start with the ticket’s acceptance criteria. Check the existing frontend scenarios and API coverage, then decide what the browser test needs to prove.
+- Name the scenario for the behaviour it proves. Use `Given` for the starting state, `When` for the user action, and `Then` for the observable result. Aim for three to five meaningful steps when that tells the story clearly.
+- Reuse an existing step when its behaviour matches. Put browser locators and interactions in page objects. If setup obscures the story, look for an existing higher-level step or propose a focused new one with a matching definition.
+- Use a `Scenario Outline` for the same behaviour with different inputs. Write separate scenarios for distinct behaviours, with each scenario arranging its own starting state.
+- Apply the login tags for the modes the scenario supports. If both tags apply and you run just that scenario, select one mode when the runner leaves it ambiguous. Record the runner and result when you execute the scenario.
+
+## Example: spreadsheet update
+
+The update flow in PR #147 walks through initial submission, navigation and re-upload. In business terms, initial submission is setup. The correction is the action. For the scope of that browser check, the observable results are acceptance for processing and valid-format waste tracking IDs (WTIDs).
+
+```gherkin
+@defra-id-stub @defra-id-real
+Scenario: A waste receiver submits corrections using a v1.1 spreadsheet
+  Given a waste receiver has a previously submitted movement with a WTID
+  When they upload a v1.1 spreadsheet with corrections for that WTID
+  Then the file is successfully accepted for processing
+  And the processed spreadsheet should contain valid WTIDs
+```
+
+The `Given` and `When` illustrate higher-level wording and need matching step definitions. The outcome steps already exist. If acceptance criteria require persisted values or the exact original WTID, verify that coverage in the appropriate test layer.
+
+[Cucumber Gherkin reference](https://cucumber.io/docs/gherkin/reference/#example)
