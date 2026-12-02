@@ -1,7 +1,7 @@
 ---
 description: Writing and reviewing Cucumber scenarios, step definitions, and page objects for frontend UAT.
-globs: ["test/**/*.feature", "test/step-definitions/**/*.js", "test/page-objects/**/*.js"]
-alwaysApply: false
+globs: "test/**/*.feature,test/step-definitions/**/*.js,test/page-objects/**/*.js"
+alwaysApply: true
 ---
 
 # Writing frontend UAT scenarios
