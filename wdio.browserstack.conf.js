@@ -8,9 +8,12 @@ import {
   connectionRetryCount,
   cucumberOptions,
   execArgv,
+  clearInvalidSession,
   expireDefraIdStubUsers,
+  failScenarioOnInvalidSession,
   prepareScenario,
   releasePooledUsers,
+  rememberInvalidSession,
   reporters,
   screenshotOnFailure,
   seedUserPools,
@@ -250,6 +253,9 @@ export const config = {
   /**
    * @param {import('./test/types/globals.js').CucumberWorld} cucumberWorld
    */
+  afterCommand: function (_commandName, _args, _result, error) {
+    rememberInvalidSession(error)
+  },
   beforeScenario: async function (world, cucumberWorld) {
     await prepareScenario(world, cucumberWorld, testEnv, testConfig)
     await recordBrowserstackSession(cucumberWorld.testMemory)
@@ -257,6 +263,7 @@ export const config = {
       await browser.reloadSession()
     }
     scenarioSeen = true
+    clearInvalidSession()
   },
   afterStep: async function (_step, _scenario, result) {
     await screenshotOnFailure(result, 'afterStep')
@@ -270,6 +277,7 @@ export const config = {
     await releaseBrowserstackUsers(testMemory)
     await screenshotOnFailure(result, 'afterScenario')
     await expireDefraIdStubUsers(testMemory)
+    failScenarioOnInvalidSession()
   },
   onPrepare: async function () {
     if (testEnv.environment === 'test') {

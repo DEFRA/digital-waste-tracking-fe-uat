@@ -13,6 +13,36 @@ import { TestMemory } from './test-memory.js'
 
 const log = logger('wdio')
 
+let invalidSessionMessage = ''
+
+/**
+ * Keeps the last invalid-session error so the scenario can fail after cleanup.
+ * @param {unknown} error
+ */
+export function rememberInvalidSession(error) {
+  const message = error instanceof Error ? error.message : String(error ?? '')
+  if (message.includes('invalid session id')) {
+    invalidSessionMessage = message
+  }
+}
+
+/** Drops a session error from closing the previous browser. */
+export function clearInvalidSession() {
+  invalidSessionMessage = ''
+}
+
+/**
+ * Fails the scenario when the browser session was lost.
+ * Allure then records the failure.
+ */
+export function failScenarioOnInvalidSession() {
+  const message = invalidSessionMessage
+  invalidSessionMessage = ''
+  if (!message) return
+  log.warn(`scenario failed because the browser session was lost — ${message}`)
+  throw new Error(message)
+}
+
 export const execArgv = ['--loader', 'esm-module-alias/loader']
 
 export const connectionRetryCount = 3
@@ -161,6 +191,7 @@ export async function prepareScenario(
   testEnv,
   testConfig
 ) {
+  invalidSessionMessage = ''
   const testMemory = new TestMemory()
   cucumberWorld.testEnv = testEnv
   cucumberWorld.testConfig = testConfig

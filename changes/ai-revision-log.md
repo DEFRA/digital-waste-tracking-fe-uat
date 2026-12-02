@@ -596,6 +596,14 @@ The v1.1 upload and update features no longer carry `@debug`. Debug runs stay `D
 
 Covers: `.cursor/rules/test-framework.mdc`.
 
+## 85. An invalid browser session fails the scenario
+
+Padmaja, 2026-11-27 15:37 UTC, on 21b6f7ac080f
+
+`afterCommand` on the grid, local Chrome, and BrowserStack remembers `invalid session id`. `beforeScenario` clears that memory after `reloadSession`, so closing the previous browser does not fail the scenario. A later command, such as finding an element, still does. `afterScenario` releases pooled users, takes the failure screenshot, and expires stub users, then throws that error. Allure records the After hook as a failure. The scenario is not retried.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
 ## 85. Client-sync calls can use AWS STS tokens
 
 John Gillett, 2026-11-30 14:36 UTC, on 21b6f7ac080f
