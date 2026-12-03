@@ -667,3 +667,19 @@ Lewis Magri, 2026-12-02 16:55 UTC, on 68d82f8d5e4b
 `addGlobalAlertFilter` posts `application/x-www-form-urlencoded` fields. `ZapApi` sends `ZAP_API_KEY` as the `X-ZAP-API-Key` header on every request. `#endpoint` no longer adds `apikey` to the query string. `GlobalAlertFilter` is the typedef in `test-config.js`. `zapGlobalAlertFilters` returns that array from the support file and no longer goes through `#list`.
 
 Covers: `.cursor/rules/proxy-sessions-report.mdc`, `.cursor/rules/config-and-paths.mdc`.
+
+## 94. Grid BiDi stays off the ZAP report
+
+Amir Intisar (Equal Experts), 2026-12-03 12:48 UTC, on 91512faa074b
+
+`local.zap.config.json` `zapProxyExcludeRegexes` includes `http://.*:4444.*` next to `http://selenium-chrome:4444.*`. Selenium standalone Chrome returns the BiDi websocket on the container's Docker bridge address, so the hostname exclude does not match it and rule 110005 records Chrome timing numbers as card numbers. Port 4444 is only the grid. The container IP is not hardcoded.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 95. The grid exclude is the port only
+
+Amir Intisar (Equal Experts), 2026-12-03 12:53 UTC, on 91512faa074b
+
+`http://selenium-chrome:4444.*` is removed from `zapProxyExcludeRegexes`. `http://.*:4444.*` already matches that hostname, and it also matches the container bridge address Selenium advertises for BiDi. Port 4444 is only the grid.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.

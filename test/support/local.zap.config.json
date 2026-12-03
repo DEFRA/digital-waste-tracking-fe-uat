@@ -15,7 +15,7 @@
     "https://.*\\.amazoncognito\\.com.*",
     "http://cdp-defra-id-stub:3200.*",
     "http://cdp-uploader:7337.*",
-    "http://selenium-chrome:4444.*",
+    "http://.*:4444.*",
     "http://dwt-client-sync:3001.*",
     "http://localhost:3005.*",
     "http://127\\.0\\.0\\.1:3005.*",
