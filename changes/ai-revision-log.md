@@ -683,3 +683,11 @@ Amir Intisar (Equal Experts), 2026-12-03 12:53 UTC, on 91512faa074b
 `http://selenium-chrome:4444.*` is removed from `zapProxyExcludeRegexes`. `http://.*:4444.*` already matches that hostname, and it also matches the container bridge address Selenium advertises for BiDi. Port 4444 is only the grid.
 
 Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 96. Gherkin authoring guidance for frontend UAT
+
+Tahir Bashir, 2026-12-02 09:59 UTC, on 329d19063db4
+
+Adds an always-applied Cursor rule for writing and reviewing frontend UAT scenarios. The spreadsheet update example shows both login tags and reuses the existing processing and WTID outcome steps. The framework rule now limits its instruction to leave scenarios, step definitions and page objects alone to runner or configuration-only changes.
+
+Covers: `.cursor/rules/gherkin-authoring.mdc`, `.cursor/rules/test-framework.mdc`.
