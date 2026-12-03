@@ -4,6 +4,23 @@ import logger from '@wdio/logger'
 const log = logger('test-config')
 
 /**
+ * One global alert filter from the support file.
+ * `newLevel` `-1` is a false positive. `0` to `3` is Informational through High.
+ * @typedef {Object} GlobalAlertFilter
+ * @property {string} ruleId - Plugin id or alertRef of the rule
+ * @property {string} [newLevel]
+ * @property {string} [url]
+ * @property {boolean} [urlIsRegex]
+ * @property {string} [parameter]
+ * @property {boolean} [parameterIsRegex]
+ * @property {string} [attack]
+ * @property {boolean} [attackIsRegex]
+ * @property {string} [evidence]
+ * @property {boolean} [evidenceIsRegex]
+ * @property {string} [methods]
+ */
+
+/**
  * One support file. Getters read the file chosen by the constructor.
  */
 export class TestConfig {
@@ -131,6 +148,17 @@ export class TestConfig {
   /** @returns {string[]} */
   get zapProxyExcludeRegexes() {
     return this.#list('zapProxyExcludeRegexes')
+  }
+
+  /**
+   * Global alert filters from the support file.
+   * `newLevel: '-1'` marks matching alerts as false positives without disabling the rule.
+   * @returns {GlobalAlertFilter[]}
+   */
+  get zapGlobalAlertFilters() {
+    const value = this.#config.zapGlobalAlertFilters
+    if (!Array.isArray(value)) return []
+    return value
   }
 
   /**

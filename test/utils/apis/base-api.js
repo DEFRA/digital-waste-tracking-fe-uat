@@ -22,9 +22,9 @@ export class BaseAPI {
   /**
    * @param {string} baseUrl - Base URL for all API requests
    */
-  constructor(baseUrl, httpProxy) {
+  constructor(baseUrl, httpProxy, defaultHeaders = {}) {
     this.baseUrl = baseUrl
-    this.defaultHeaders = {}
+    this.defaultHeaders = defaultHeaders
     this.httpProxy = httpProxy
 
     const baseOptions = {

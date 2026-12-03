@@ -604,10 +604,82 @@ Padmaja, 2026-11-27 15:37 UTC, on 21b6f7ac080f
 
 Covers: `.cursor/rules/proxy-sessions-report.mdc`.
 
-## 85. Client-sync calls can use AWS STS tokens
+## 86. Client-sync calls can use AWS STS tokens
 
 John Gillett, 2026-11-30 14:36 UTC, on 21b6f7ac080f
 
 `CLIENT_SYNC_STS_AUDIENCE` makes the client-sync API client send an AWS STS web identity token for that audience instead of basic auth, as CDP's service-to-service auth (DWTSPI-551). On CDP the token names this suite's role; locally, the shared compose's `aws-sts-stub` names `AWS_ACCESS_KEY_ID`. Unset keeps basic auth. `test/utils/sts-token.js` caches each token and renews it a minute before it expires. Bearer tokens are now always redacted from the Allure request headers, as they're live credentials. Adds `@aws-sdk/client-sts`.
 
 Covers: `.cursor/rules/config-and-paths.mdc`.
+
+## 87. Admin UI scan excludes client-sync and Floci
+
+Amir Intisar (Equal Experts), 2026-11-24 23:34 UTC, on aaa22117debb
+
+`local.zap.config.json` `zapProxyExcludeRegexes` also excludes `http://dwt-client-sync:3001`, `http://localhost:3005`, `http://127.0.0.1:3005`, `http://floci-az:4577`, and `http://floci-sts` on ports 4566 and 4599. An admin UI run with `PROXY_MODE=zap` still records the admin UI. Those hosts are left out of the report. The organisation-frontend scan does not call them, and `test:zap` is unchanged. The file also sets `adminUiBaseUrl` to `http://digital-waste-tracking-admin-ui:3000` and `adminUiUsername` to `local`. `ADMIN_UI_BASE_URL` still overrides `adminUiBaseUrl`.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 88. ZAP config has the external API URL
+
+Amir Intisar (Equal Experts), 2026-11-25 09:09 UTC, on aaa22117debb
+
+`local.zap.config.json` `wasteMovementExternalApiBaseUrl` is `http://localhost:3001`, the same value as `local.config.json`. The copy-credentials check reads that getter, so a `PROXY_MODE=zap` run expected `undefined` while the page showed `http://localhost:3001`.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 89. Client-sync stays off the ZAP proxy
+
+Amir Intisar (Equal Experts), 2026-11-25 09:29 UTC, on aaa22117debb
+
+`ApiFactory` builds `WasteMovementClientSyncAPI` with no proxy in every mode. `zap` still proxies the other service clients. `local.zap.config.json` `wasteMovementClientSyncApiBaseUrl` is `http://localhost:3005`, the same value as `local.config.json`. `DWT_CLIENT_SYNC_SERVICE_URL` still overrides it. The exclude list is unchanged. Client-sync is scanned in digital-waste-tracking-uat.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 90. Local client-sync stays on the Compose URL
+
+Amir Intisar (Equal Experts), 2026-11-26 10:46 UTC, on aaa22117debb
+
+`ApiFactory` rewrites client-sync to `https://ephemeral-protected.api.<environment>.cdp-int.defra.cloud/dwt-client-sync` only when `xapikey` is set and `ENVIRONMENT` is not `local`. `local` uses `wasteMovementClientSyncApiBaseUrl` from the support file, which `DWT_CLIENT_SYNC_SERVICE_URL` still overrides. A laptop key no longer points a Compose run at `ephemeral-protected.api.local.cdp-int.defra.cloud`.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 91. Client-sync goes through the ZAP proxy
+
+Amir Intisar (Equal Experts), 2026-11-26 22:30 UTC, on aaa22117debb
+
+`ApiFactory` gives `WasteMovementClientSyncAPI` the same proxy as the other service clients when `PROXY_MODE` is `zap`. `local.zap.config.json` `wasteMovementClientSyncApiBaseUrl` is `http://dwt-client-sync:3001`. `DWT_CLIENT_SYNC_SERVICE_URL` still overrides it. The `http://dwt-client-sync:3001` exclude stays, so those calls are left out of the report. `local.config.json` stays `http://localhost:3005` for a run that is not using the proxy.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 92. Client-sync follows the same xapikey rewrite
+
+Amir Intisar (Equal Experts), 2026-11-26 22:50 UTC, on aaa22117debb
+
+`ApiFactory` rewrites client-sync to `https://ephemeral-protected.api.<environment>.cdp-int.defra.cloud/dwt-client-sync` whenever `xapikey` is set, including when `ENVIRONMENT` is `local`. That matches the organisation backend and movement backend URLs. `DWT_CLIENT_SYNC_SERVICE_URL` does not apply on that path.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 93. ZAP alert filters post as form fields
+
+Lewis Magri, 2026-12-02 16:55 UTC, on 68d82f8d5e4b
+
+`addGlobalAlertFilter` posts `application/x-www-form-urlencoded` fields. `ZapApi` sends `ZAP_API_KEY` as the `X-ZAP-API-Key` header on every request. `#endpoint` no longer adds `apikey` to the query string. `GlobalAlertFilter` is the typedef in `test-config.js`. `zapGlobalAlertFilters` returns that array from the support file and no longer goes through `#list`.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`, `.cursor/rules/config-and-paths.mdc`.
+
+## 94. Grid BiDi stays off the ZAP report
+
+Amir Intisar (Equal Experts), 2026-12-03 12:48 UTC, on 91512faa074b
+
+`local.zap.config.json` `zapProxyExcludeRegexes` includes `http://.*:4444.*` next to `http://selenium-chrome:4444.*`. Selenium standalone Chrome returns the BiDi websocket on the container's Docker bridge address, so the hostname exclude does not match it and rule 110005 records Chrome timing numbers as card numbers. Port 4444 is only the grid. The container IP is not hardcoded.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 95. The grid exclude is the port only
+
+Amir Intisar (Equal Experts), 2026-12-03 12:53 UTC, on 91512faa074b
+
+`http://selenium-chrome:4444.*` is removed from `zapProxyExcludeRegexes`. `http://.*:4444.*` already matches that hostname, and it also matches the container bridge address Selenium advertises for BiDi. Port 4444 is only the grid.
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.

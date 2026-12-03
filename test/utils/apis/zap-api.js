@@ -12,8 +12,8 @@ export class ZapApi extends BaseAPI {
    * @param {string|undefined} apiKey - `ZAP_API_KEY`
    */
   constructor(baseUrl, httpProxy, apiKey) {
-    super(baseUrl, httpProxy)
-    this.apiKey = apiKey
+    super(baseUrl, httpProxy, { 'X-ZAP-API-Key': apiKey })
+    if (apiKey) this.defaultHeaders['X-ZAP-API-Key'] = apiKey
   }
 
   /**
@@ -66,6 +66,35 @@ export class ZapApi extends BaseAPI {
   }
 
   /**
+   * Persists a filter in the ZAP config so matching alerts are reclassified
+   * on every report without disabling the rule.
+   * @param {import('../../setup/test-config.js').GlobalAlertFilter} globalAlertFilter
+   * @returns {Promise<import('./base-api.js').JsonResponse>}
+   */
+  async addGlobalAlertFilter(globalAlertFilter) {
+    const searchParams = new URLSearchParams()
+    Object.entries(globalAlertFilter).forEach(([k, v]) =>
+      searchParams.set(k, String(v))
+    )
+    return this.post(
+      this.#endpoint('/JSON/alertFilter/action/addGlobalAlertFilter'),
+      searchParams.toString(),
+      {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    )
+  }
+
+  /**
+   * @returns {Promise<import('./base-api.js').JsonResponse>}
+   */
+  async globalAlertFilterList() {
+    return this.get(
+      this.#endpoint('/JSON/alertFilter/view/globalAlertFilterList/')
+    )
+  }
+
+  /**
    * Exclude URLs matching the regex from the proxy (not stored in Sites/History, not scanned).
    * Regex syntax is Java regex as used by ZAP.
    * Note: ZAP 2.17 does not expose pscan/action/excludeFromScan — use this instead.
@@ -110,12 +139,7 @@ export class ZapApi extends BaseAPI {
    * @returns {string}
    */
   #endpoint(path, queryParams = {}) {
-    const search = new URLSearchParams({ apikey: this.apiKey })
-
-    for (const [key, value] of Object.entries(queryParams)) {
-      search.set(key, value)
-    }
-
-    return `${path}?${search}`
+    const query = new URLSearchParams(queryParams).toString()
+    return query ? `${path}?${query}` : path
   }
 }
