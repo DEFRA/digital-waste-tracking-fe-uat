@@ -65,3 +65,9 @@ Given(
     )
   }
 )
+
+Given('a user visits the service for the first time', async function () {
+  this.testMemory.pageName = 'uk-permit-page'
+  await UKPermitPage.open()
+  await UKPermitPage.verifyUserIsOnUKPermitPage()
+})

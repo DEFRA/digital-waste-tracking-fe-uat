@@ -19,6 +19,48 @@ class Page {
     return sharedUsersLanguagePreference
   }
 
+  get cookieBanner() {
+    return $('.govuk-cookie-banner')
+  }
+
+  get cookieBannerHeading() {
+    return $('.govuk-cookie-banner__heading')
+  }
+
+  get cookieBannerContent() {
+    return $('.govuk-cookie-banner__content')
+  }
+
+  get visibleCookieBannerContent() {
+    return $(
+      '.govuk-cookie-banner__message:not([hidden]) .govuk-cookie-banner__content'
+    )
+  }
+
+  get visibleCookiesLinkInBanner() {
+    return $(
+      '.govuk-cookie-banner__message:not([hidden]) .govuk-cookie-banner__content>p>a'
+    )
+  }
+
+  get acceptCookiesButton() {
+    return $("button[data-cookie-banner-action='accept']")
+  }
+
+  get rejectCookiesButton() {
+    return $("button[data-cookie-banner-action='reject']")
+  }
+
+  get hideCookieMessageButton() {
+    return $(
+      ".govuk-cookie-banner__message:not([hidden]) button[data-cookie-banner-action='hide']"
+    )
+  }
+
+  get viewCookiesLink() {
+    return $('div.govuk-button-group>a.govuk-link')
+  }
+
   // Subclasses override when the visible heading is not the first h1.
   get heading() {
     return $('h1')
@@ -311,6 +353,52 @@ class Page {
     // WebDriver only allows cookies for the current page's domain
     await browser.url('/')
     await browser.setCookies([{ name: 'lang', value: targetCookie }])
+  }
+
+  async verifyCookieBannerIsDisplayed() {
+    await expect(this.cookieBanner).toBeDisplayed()
+    await expect(this.cookieBannerHeading).toBeDisplayed()
+    await expect(this.cookieBannerHeading).toHaveText(
+      'Cookies on Report receipt of waste'
+    )
+    await expect(this.cookieBannerContent).toBeDisplayed()
+    await expect(this.cookieBannerContent).toHaveText(
+      'We use some essential cookies to make this service work.\nWe’d also like to use analytics cookies so we can understand how you use the service and make improvements.'
+    )
+    await expect(this.acceptCookiesButton).toBeDisplayed()
+    await expect(this.rejectCookiesButton).toBeDisplayed()
+  }
+
+  async verifyCookieBannerIsNotDisplayed() {
+    await expect(this.cookieBanner).not.toBeDisplayed()
+  }
+
+  async acceptOrRejectCookies(cookieAction) {
+    if (cookieAction.trim() === 'accept') {
+      await this.click(this.acceptCookiesButton)
+    } else {
+      await this.click(this.rejectCookiesButton)
+    }
+  }
+
+  async hideCookieMessage() {
+    await this.click(this.hideCookieMessageButton)
+  }
+
+  async verifyAcceptedOrRejectedCookiesBannerIsDisplayed(cookieAction) {
+    await expect(this.cookieBanner).toBeDisplayed()
+    await expect(this.visibleCookieBannerContent).toBeDisplayed()
+    await expect(this.visibleCookieBannerContent).toHaveText(
+      `You’ve ${cookieAction} analytics cookies. You can change your cookie settings at any time.`
+    )
+    await expect(this.visibleCookiesLinkInBanner).toBeDisplayed()
+    await expect(this.visibleCookiesLinkInBanner).toHaveHref('/cookies')
+    await expect(this.hideCookieMessageButton).toBeDisplayed()
+  }
+
+  async cookiePreferencesSetCookieIsSet(value) {
+    const cookie = await browser.getCookies(['cookie_preferences_set'])
+    expect(cookie[0].value).toBe(value)
   }
 }
 
