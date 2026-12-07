@@ -1,4 +1,4 @@
-@issue=DR-154 @defra-id-stub @defra-id-real @debug
+@issue=DR-154 @defra-id-stub @defra-id-real
 Feature: Cookie Banner
     As a user of the service
     I want to accept or reject GA cookies
@@ -9,7 +9,6 @@ Feature: Cookie Banner
         When a user visits the service for the first time
         Then the cookie banner should be displayed on the page
     
-    @debug
     Scenario: Accept cookies
         Given a user visits the service for the first time
         When the user accepts the cookies

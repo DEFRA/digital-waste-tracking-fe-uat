@@ -396,9 +396,41 @@ class Page {
     await expect(this.hideCookieMessageButton).toBeDisplayed()
   }
 
-  async cookiePreferencesSetCookieIsSet(value) {
+  async verifyCookiePreferencesSetCookieIsSet(value) {
     const cookie = await browser.getCookies(['cookie_preferences_set'])
     expect(cookie[0].value).toBe(value)
+    const expiryDay = new Date(cookie[0].expiry * 1000)
+      .toISOString()
+      .slice(0, 10)
+    const oneYearDay = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10)
+    expect(expiryDay).toBe(oneYearDay)
+  }
+
+  async verifyGACookiesAreSet() {
+    const allCookies = await browser.getCookies()
+    const gaCookie = allCookies.find((cookie) => cookie.name === '_ga')
+    const gaContainerCookie = allCookies.find((cookie) =>
+      /^_ga_[A-Z0-9]+$/.test(cookie.name)
+    )
+    expect(gaCookie).toBeDefined()
+    expect(gaContainerCookie).toBeDefined()
+
+    const oneYearFromNow = Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60
+    for (const cookie of [gaCookie, gaContainerCookie]) {
+      expect(cookie.expiry).toBeGreaterThanOrEqual(oneYearFromNow)
+    }
+  }
+
+  async verifyGACookiesAreNotSet() {
+    const allCookies = await browser.getCookies()
+    const gaCookie = allCookies.find((cookie) => cookie.name === '_ga')
+    const gaContainerCookie = allCookies.find((cookie) =>
+      /^_ga_[A-Z0-9]+$/.test(cookie.name)
+    )
+    expect(gaCookie).toBeUndefined()
+    expect(gaContainerCookie).toBeUndefined()
   }
 }
 

@@ -86,7 +86,12 @@ When(/^the user (accepts|rejects) the cookies$/, async function (cookieAction) {
 Then(
   /^Cookies page must reflect the user's cookie preferences as (accepted|rejected)$/,
   async function (cookiePreference) {
-    await page.cookiePreferencesSetCookieIsSet(cookiePreference)
+    await page.verifyCookiePreferencesSetCookieIsSet(cookiePreference)
+    if (cookiePreference === 'accepted') {
+      await page.verifyGACookiesAreSet()
+    } else {
+      await page.verifyGACookiesAreNotSet()
+    }
     await UKPermitPage.clickLinkInFooter('Cookies')
     await CookiesPage.verifyUssersCookiePreferencesAreCorrectlySet(
       cookiePreference
@@ -115,6 +120,11 @@ When(
 Then(
   /^the users preference should be saved as (accepted|rejected)$/,
   async function (cookiePreference) {
-    await page.cookiePreferencesSetCookieIsSet(cookiePreference)
+    await page.verifyCookiePreferencesSetCookieIsSet(cookiePreference)
+    if (cookiePreference === 'accepted') {
+      await page.verifyGACookiesAreSet()
+    } else {
+      await page.verifyGACookiesAreNotSet()
+    }
   }
 )
