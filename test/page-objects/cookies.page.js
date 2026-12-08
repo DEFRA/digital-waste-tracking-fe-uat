@@ -1,12 +1,6 @@
 import { Page } from 'page-objects/page'
 
 class CookiesPage extends Page {
-  // methods
-  open() {
-    return super.open('/cookies')
-  }
-
-  // locators
   get cookiesDescription() {
     return $('h1 + p.govuk-body')
   }
@@ -60,7 +54,7 @@ class CookiesPage extends Page {
   }
 
   get notificationBanner() {
-    return $('.govuk-notification-banner')
+    return $('.govuk-notification-banner__heading')
   }
 
   async verifyCookiesInformationIsDisplayed(isGoogleAnalyticsEnabled) {
@@ -68,7 +62,7 @@ class CookiesPage extends Page {
     await this.verifyPageHeading()
     await expect(this.cookiesDescription).toBeDisplayed()
     await expect(this.cookiesDescription).toHaveText(
-      'This service puts small files (known as cookies) onto your computer. These cookies are used to make the service work, and to collect and store information about how you use the service.'
+      'This service puts small files (known as cookies) onto your computer. These cookies are used to make the service work and to collect and store information about how you use the service.'
     )
     const essentialCookiesHeading = isGoogleAnalyticsEnabled
       ? this.essentialCookiesHeadingWithGA
@@ -162,7 +156,7 @@ class CookiesPage extends Page {
     }
   }
 
-  async verifyUssersCookiePreferencesAreCorrectlySet(cookiePreference) {
+  async verifyUsersCookiePreferencesAreCorrectlySet(cookiePreference) {
     if (cookiePreference === 'accepted') {
       await expect(this.useCookiesRadio).toBeChecked()
       await expect(this.doNotUseCookiesRadio).not.toBeChecked()
@@ -172,21 +166,15 @@ class CookiesPage extends Page {
     }
   }
 
-  async changeCookiePreference(cookiePreference) {
-    if (cookiePreference.trim() === 'use cookies') {
-      await this.useCookiesRadio.scrollIntoView({
-        block: 'center',
-        behavior: 'smooth'
-      })
-      await this.useCookiesRadio.click()
-    } else {
-      await this.doNotUseCookiesRadio.scrollIntoView({
-        block: 'center',
-        behavior: 'smooth'
-      })
-      await this.doNotUseCookiesRadio.click()
-    }
-    await this.saveCookiePreferencesButton.click()
+  async changeCookiePreference(cookieChoice) {
+    const radio =
+      cookieChoice === 'use analytics cookies'
+        ? this.useCookiesRadio
+        : this.doNotUseCookiesRadio
+    await radio.scrollIntoView({ block: 'center' })
+    await radio.click()
+    expect(radio).toBeChecked()
+    await this.click(this.saveCookiePreferencesButton)
   }
 
   async verifyNotificationBannerIsDisplayed() {

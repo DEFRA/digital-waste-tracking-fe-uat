@@ -367,6 +367,8 @@ class Page {
     )
     await expect(this.acceptCookiesButton).toBeDisplayed()
     await expect(this.rejectCookiesButton).toBeDisplayed()
+    await expect(this.viewCookiesLink).toBeDisplayed()
+    await expect(this.viewCookiesLink).toHaveHref('/cookies')
   }
 
   async verifyCookieBannerIsNotDisplayed() {
@@ -409,17 +411,32 @@ class Page {
   }
 
   async verifyGACookiesAreSet() {
-    const allCookies = await browser.getCookies()
-    const gaCookie = allCookies.find((cookie) => cookie.name === '_ga')
-    const gaContainerCookie = allCookies.find((cookie) =>
-      /^_ga_[A-Z0-9]+$/.test(cookie.name)
+    let recordedCookies = []
+    let gaCookie
+    let gaContainerCookie
+    await browser.waitUntil(
+      async () => {
+        recordedCookies = await browser.getCookies()
+        gaCookie = recordedCookies.find((cookie) => cookie.name === '_ga')
+        gaContainerCookie = recordedCookies.find((cookie) =>
+          /^_ga_[A-Z0-9]+$/.test(cookie.name)
+        )
+        return gaCookie !== undefined && gaContainerCookie !== undefined
+      },
+      {
+        timeout: 500,
+        interval: 100,
+        timeoutMsg: 'Analytics cookies were not set within 500ms'
+      }
     )
     expect(gaCookie).toBeDefined()
     expect(gaContainerCookie).toBeDefined()
 
     const oneYearFromNow = Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60
     for (const cookie of [gaCookie, gaContainerCookie]) {
-      expect(cookie.expiry).toBeGreaterThanOrEqual(oneYearFromNow)
+      if (cookie !== undefined) {
+        expect(cookie.expiry).toBeGreaterThanOrEqual(oneYearFromNow)
+      }
     }
   }
 

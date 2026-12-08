@@ -1,38 +1,34 @@
 @issue=DR-154 @defra-id-stub @defra-id-real
-Feature: Cookie Banner
-    As a user of the service
-    I want to accept or reject GA cookies
-    So that I can control whether these cookies are added to my computer
+Feature: Choose analytics cookies
+  As a user of the service
+  I want to choose whether analytics cookies are stored
+  So that I control what is saved on my computer
 
-    
-    Scenario: Display cookie banner
-        When a user visits the service for the first time
-        Then the cookie banner should be displayed on the page
-    
-    Scenario: Accept cookies
-        Given a user visits the service for the first time
-        When the user accepts the cookies
-        Then the accepted cookie banner should be displayed on the page
-        And Cookies page must reflect the user's cookie preferences as accepted
-    
-    Scenario: Reject cookies
-        Given a user visits the service for the first time
-        When the user rejects the cookies
-        Then the rejected cookie banner should be displayed on the page
-        And Cookies page must reflect the user's cookie preferences as rejected
-    
-    Scenario Outline: User hides cookie message after they <cookieAction> cookies
-        Given a user visits the service for the first time
-        And the user <cookieAction> the cookies
-        When the user hides the cookie message
-        Then the cookie banner should not be displayed on the page
+  Scenario: A first visit asks about analytics cookies
+    When a user visits the service for the first time
+    Then the user is asked whether analytics cookies may be stored
+
+  Scenario: Analytics cookies are accepted
+    Given a user visits the service for the first time
+    When the user accepts analytics cookies
+    Then the user is told analytics cookies were accepted
+    And the cookie preference is recorded as accepted
+
+  Scenario: Analytics cookies are rejected
+    Given a user visits the service for the first time
+    When the user rejects analytics cookies
+    Then the user is told analytics cookies were rejected
+    And the cookie preference is recorded as rejected
+
+  Scenario Outline: The cookie banner is dismissed after the user <cookieAction> analytics cookies
+    Given a user visits the service for the first time
+    And the user <cookieAction> analytics cookies
+    When the user dismisses the cookie banner
+    Then the cookie banner is no longer shown
 
     Examples:
-        | cookieAction |
-        | accepts      |
-        | rejects      |
-    
+      | cookieAction |
+      | accepts      |
+      | rejects      |
 
-
-    # cookie banner must be continued to display if the user has not accepted or rejected the cookies
-    # verify ga cookies are also getting saved 
+# check that the banner continues to display until accepted or rejected 

@@ -1,11 +1,25 @@
-import { Given, Then, When } from '@cucumber/cucumber'
+import { Given, Then, When } from '@wdio/cucumber-framework'
 import TermsPage from '../page-objects/terms.page.js'
 import MyAccountHomePage from '../page-objects/my-account-home.page.js'
 import CookiesPage from '../page-objects/cookies.page.js'
 import UKPermitPage from '../page-objects/uk-permit.page.js'
-import { Page } from '../page-objects/page.js'
+import { getRandomPage } from '../utils/page.js'
 
-const page = new Page()
+/**
+ * @param {string} cookiePreference
+ */
+async function verifyRecordedCookiePreference(cookiePreference) {
+  await CookiesPage.verifyCookiePreferencesSetCookieIsSet(cookiePreference)
+  if (cookiePreference === 'accepted') {
+    await CookiesPage.verifyGACookiesAreSet()
+  } else {
+    await CookiesPage.verifyGACookiesAreNotSet()
+  }
+  await CookiesPage.clickLinkInFooter('Cookies')
+  await CookiesPage.verifyUsersCookiePreferencesAreCorrectlySet(
+    cookiePreference
+  )
+}
 
 Then(
   'the user should see a beta banner and a feedback survey link',
@@ -63,68 +77,80 @@ Then(
 )
 
 Then(
-  /^the( accepted | rejected | )cookie banner should be displayed on the page$/,
-  async function (bannerType) {
-    if (bannerType.trim() === 'accepted') {
-      await page.verifyAcceptedOrRejectedCookiesBannerIsDisplayed('accepted')
-    } else if (bannerType.trim() === 'rejected') {
-      await page.verifyAcceptedOrRejectedCookiesBannerIsDisplayed('rejected')
-    } else {
-      await page.verifyCookieBannerIsDisplayed()
-    }
+  'the user is asked whether analytics cookies may be stored',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
+    await UKPermitPage.verifyCookieBannerIsDisplayed()
   }
 )
 
-When(/^the user (accepts|rejects) the cookies$/, async function (cookieAction) {
-  if (cookieAction.trim() === 'accepts') {
-    await page.acceptOrRejectCookies('accept')
-  } else {
-    await page.acceptOrRejectCookies('reject')
-  }
-})
-
 Then(
-  /^Cookies page must reflect the user's cookie preferences as (accepted|rejected)$/,
-  async function (cookiePreference) {
-    await page.verifyCookiePreferencesSetCookieIsSet(cookiePreference)
-    if (cookiePreference === 'accepted') {
-      await page.verifyGACookiesAreSet()
-    } else {
-      await page.verifyGACookiesAreNotSet()
-    }
-    await UKPermitPage.clickLinkInFooter('Cookies')
-    await CookiesPage.verifyUssersCookiePreferencesAreCorrectlySet(
-      cookiePreference
+  /^the user is told analytics cookies were (accepted|rejected)$/,
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
+    cookieAction
+  ) {
+    await UKPermitPage.verifyAcceptedOrRejectedCookiesBannerIsDisplayed(
+      cookieAction
     )
   }
 )
 
-Then(
-  'the cookie banner should not be displayed on the page',
-  async function () {
-    await page.verifyCookieBannerIsNotDisplayed()
+When(
+  /^the user (accepts|rejects) analytics cookies$/,
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
+    cookieAction
+  ) {
+    const action = cookieAction === 'accepts' ? 'accept' : 'reject'
+    await UKPermitPage.acceptOrRejectCookies(action)
   }
 )
 
-When('the user hides the cookie message', async function () {
-  await page.hideCookieMessage()
-})
+Then(
+  /^the cookie preference is recorded as (accepted|rejected)$/,
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
+    cookiePreference
+  ) {
+    if (this.testMemory.pageName === 'cookies-page')
+      await CookiesPage.verifyNotificationBannerIsDisplayed()
+    await verifyRecordedCookiePreference(cookiePreference)
+  }
+)
+
+Then(
+  'the cookie banner is no longer shown',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
+    await UKPermitPage.verifyCookieBannerIsNotDisplayed()
+  }
+)
 
 When(
-  /^the user changes his preference to (use cookies|do not use cookies)$/,
-  async function (cookiePreference) {
-    await CookiesPage.changeCookiePreference(cookiePreference)
+  'the user dismisses the cookie banner',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
+    await UKPermitPage.hideCookieMessage()
   }
 )
 
-Then(
-  /^the users preference should be saved as (accepted|rejected)$/,
-  async function (cookiePreference) {
-    await page.verifyCookiePreferencesSetCookieIsSet(cookiePreference)
-    if (cookiePreference === 'accepted') {
-      await page.verifyGACookiesAreSet()
-    } else {
-      await page.verifyGACookiesAreNotSet()
-    }
+When(
+  /^the signed-in user chooses to (use analytics cookies|refuse analytics cookies)$/,
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
+    cookieChoice
+  ) {
+    this.testMemory.currentPage = await getRandomPage()
+    await this.testMemory.currentPage.open()
+    await this.testMemory.currentPage.clickLinkInFooter('Cookies')
+    this.testMemory.pageName = 'cookies-page'
+    await CookiesPage.changeCookiePreference(cookieChoice)
+  }
+)
+
+When(
+  /^the user who is not signed in chooses to (use analytics cookies|refuse analytics cookies)$/,
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
+    cookieChoice
+  ) {
+    this.testMemory.pageName = 'uk-permit-page'
+    await UKPermitPage.open()
+    await UKPermitPage.verifyUserIsOnUKPermitPage()
+    await UKPermitPage.clickLinkInFooter('Cookies')
+    await CookiesPage.changeCookiePreference(cookieChoice)
   }
 )

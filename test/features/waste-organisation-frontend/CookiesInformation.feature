@@ -25,28 +25,24 @@ Feature: Access cookies information for authenticated or unauthenticated users
     When the user clicks on the "Cookies" link in the footer
     Then the user should be able to see information about how cookies are used
 
-  @defra-id-stub @issue=DR-153 @defra-id-real
-  Scenario Outline: User should be able to change his preference to <cookiePreference> when logged in
+  @defra-id-stub @issue=DR-153 @defra-id-real 
+  Scenario Outline: A signed-in user records the cookie preference "<recordedPreference>"
     Given a user is logged in to the waste receiver registration portal
-    And the user navigates to any page on the portal
-    And the user clicks on the "Cookies" link in the footer
-    When the user changes his preference to <cookiePreference>
-    Then the users preference should be saved as <value>
+    When the signed-in user chooses to <cookieChoice>
+    Then the cookie preference is recorded as <recordedPreference>
 
     Examples:
-      | cookiePreference   | value    |
-      | use cookies        | accepted |
-      | do not use cookies | rejected |
-  
-  @defra-id-stub @issue=DR-153 @defra-id-real
-  Scenario Outline: User should be able to change his preference to <cookiePreference> when not logged in
+      | cookieChoice             | recordedPreference |
+      | use analytics cookies    | accepted           |
+      | refuse analytics cookies | rejected           |
+
+  @defra-id-stub @issue=DR-153 @defra-id-real 
+  Scenario Outline: A user who is not signed in records the cookie preference "<recordedPreference>"
     Given a user is not logged in to the waste receiver registration portal
-    And the user navigates to any page on the portal
-    And the user clicks on the "Cookies" link in the footer
-    When the user changes his preference to <cookiePreference>
-    Then the users preference should be saved as <value>
+    When the user who is not signed in chooses to <cookieChoice>
+    Then the cookie preference is recorded as <recordedPreference>
 
     Examples:
-      | cookiePreference   | value    |
-      | use cookies        | accepted |
-      | do not use cookies | rejected |
+      | cookieChoice             | recordedPreference |
+      | use analytics cookies    | accepted           |
+      | refuse analytics cookies | rejected           |
