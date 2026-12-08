@@ -31,4 +31,4 @@ The runners set the suite. Local Chrome, BrowserStack, and the grid each have:
 
 `DEBUG=true` adds `--inspect` and debug logs. Local Chrome also drops its sandbox arguments.
 
-`entrypoint.sh` runs `npm test`, publishes the report, and exits 1 when `FAILED` exists. Leave scenarios, step definitions, and page objects as they are. Do not rename `commom-step-defs.js`, delete `home.page.js`, or remove `@wdio/mocha-framework`.
+`entrypoint.sh` runs `npm test`, publishes the report, and exits 1 when `FAILED` exists. During runner or configuration-only changes, leave scenarios, step definitions, and page objects unchanged. Do not rename `commom-step-defs.js`, delete `home.page.js`, or remove `@wdio/mocha-framework`.
