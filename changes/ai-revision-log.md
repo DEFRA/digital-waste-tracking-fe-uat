@@ -683,3 +683,11 @@ Amir Intisar (Equal Experts), 2026-12-03 12:53 UTC, on 91512faa074b
 `http://selenium-chrome:4444.*` is removed from `zapProxyExcludeRegexes`. `http://.*:4444.*` already matches that hostname, and it also matches the container bridge address Selenium advertises for BiDi. Port 4444 is only the grid.
 
 Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 96. Cookie scenarios stay on both login tags
+
+Padmaja, 2026-12-07 15:19 UTC, on f8891ce6ca6a
+
+The cookie banner scenarios (`@issue=DR-154`) and the cookie preference outlines (`@issue=DR-153`) stay tagged `@defra-id-stub` and `@defra-id-real`, so both regressions select them and `CUCUMBER_EXTRA_TAGS` chooses the login tag. `getRandomPage` is the signed-in pages again: account home, next action, and manage API code. A user who is not signed in opens the UK permit page before choosing a cookie preference. The new steps name `CucumberWorld`. `page-components.js` imports `Given`, `When`, and `Then` from `@wdio/cucumber-framework`.
+
+Covers: `.cursor/rules/jsdoc-types.mdc`, `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`, `.cursor/rules/page-objects.mdc`.
