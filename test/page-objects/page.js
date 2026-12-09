@@ -432,11 +432,18 @@ class Page {
     expect(gaCookie).toBeDefined()
     expect(gaContainerCookie).toBeDefined()
 
-    const oneYearFromNow = Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60
+    // though it should be 2 years, most browsers only allow for 400 days
+    const expectedExpiryDay = new Date(Date.now() + 400 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10)
     for (const cookie of [gaCookie, gaContainerCookie]) {
-      if (cookie !== undefined) {
-        expect(cookie.expiry).toBeGreaterThanOrEqual(oneYearFromNow)
+      if (cookie?.expiry === undefined) {
+        throw new Error('Analytics cookie has no expiry')
       }
+      const expiryDay = new Date(cookie.expiry * 1000)
+        .toISOString()
+        .slice(0, 10)
+      expect(expiryDay).toBe(expectedExpiryDay)
     }
   }
 
