@@ -707,3 +707,19 @@ Padmaja, 2026-12-08 16:30 UTC, on ecc16a2bc84a
 `CookiesInformation.feature` adds a signed-in outline tagged `@defra-id-stub`, `@defra-id-real`, and `@issue=DR-154`. After choosing to use or refuse analytics cookies, the user chooses to return and is checked on the page they came from. A signed-in user comes from account home, next action, or manage API code. A user who is not signed in still comes from the UK permit page, which is now stored the same way. Both regressions select the outline.
 
 Covers: `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`.
+
+## 99. The cookie banner stays after sign-in
+
+Padmaja, 2026-12-09 11:09 UTC, on 28e95050642c
+
+`CookieBanner.feature` adds a scenario on the feature tags `@defra-id-stub`, `@defra-id-real`, and `@issue=DR-154`. A signed-in user is still asked about analytics cookies. Accepting them uses the same confirmation and recorded-preference checks as a user who is not signed in. Both regressions select the scenario.
+
+Covers: `.cursor/rules/gherkin-feature-files.mdc`.
+
+## 100. Signed-in cookie banner checks are two scenarios
+
+Padmaja, 2026-12-09 11:15 UTC, on 28e95050642c
+
+The signed-in cookie banner check in `CookieBanner.feature` is two scenarios on the same feature tags. One signs in and checks the user is still asked about analytics cookies. The other signs in, accepts analytics cookies, and uses the same confirmation and recorded-preference checks as a user who is not signed in. Both regressions select both scenarios.
+
+Covers: `.cursor/rules/gherkin-feature-files.mdc`.
