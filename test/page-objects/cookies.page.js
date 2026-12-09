@@ -54,7 +54,11 @@ class CookiesPage extends Page {
   }
 
   get notificationBanner() {
-    return $('.govuk-notification-banner__heading')
+    return $('.govuk-notification-banner')
+  }
+
+  get notificationBannerReturnToOriginalPageLink() {
+    return $('.govuk-notification-banner__link')
   }
 
   async verifyCookiesInformationIsDisplayed(isGoogleAnalyticsEnabled) {
@@ -177,6 +181,10 @@ class CookiesPage extends Page {
     await this.click(this.saveCookiePreferencesButton)
   }
 
+  async returnToTheOriginalPage() {
+    await this.click(this.notificationBannerReturnToOriginalPageLink)
+  }
+
   async verifyNotificationBannerIsDisplayed() {
     await this.notificationBanner.scrollIntoView({
       block: 'center',
@@ -184,7 +192,18 @@ class CookiesPage extends Page {
     })
     await expect(this.notificationBanner).toBeDisplayed()
     await expect(this.notificationBanner).toHaveText(
-      'You’ve set your cookie preferences.'
+      [
+        'Success',
+        'Your cookie settings were saved',
+        'Other government services may set additional cookies and, if so, will have their own cookie policy and banner.',
+        'Go back to the page you were looking at'
+      ].join('\n')
+    )
+    await expect(
+      this.notificationBannerReturnToOriginalPageLink
+    ).toBeDisplayed()
+    await expect(this.notificationBannerReturnToOriginalPageLink).toHaveText(
+      'Go back to the page you were looking at'
     )
   }
 }

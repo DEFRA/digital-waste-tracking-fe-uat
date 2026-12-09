@@ -147,10 +147,27 @@ When(
   /** @this {import('../types/globals.js').CucumberWorld} */ async function (
     cookieChoice
   ) {
+    this.testMemory.currentPage = UKPermitPage
     this.testMemory.pageName = 'uk-permit-page'
     await UKPermitPage.open()
     await UKPermitPage.verifyUserIsOnUKPermitPage()
     await UKPermitPage.clickLinkInFooter('Cookies')
     await CookiesPage.changeCookiePreference(cookieChoice)
+  }
+)
+
+When(
+  'the user chooses to return to where they were',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
+    await CookiesPage.returnToTheOriginalPage()
+  }
+)
+
+Then(
+  'the user is back where they were before choosing a cookie preference',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
+    const originalPage = this.testMemory.currentPage
+    await originalPage.verifyPageTitle()
+    await originalPage.verifyPageHeading()
   }
 )
