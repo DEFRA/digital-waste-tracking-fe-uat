@@ -19,6 +19,48 @@ class Page {
     return sharedUsersLanguagePreference
   }
 
+  get cookieBanner() {
+    return $('.govuk-cookie-banner')
+  }
+
+  get cookieBannerHeading() {
+    return $('.govuk-cookie-banner__heading')
+  }
+
+  get cookieBannerContent() {
+    return $('.govuk-cookie-banner__content')
+  }
+
+  get visibleCookieBannerContent() {
+    return $(
+      '.govuk-cookie-banner__message:not([hidden]) .govuk-cookie-banner__content'
+    )
+  }
+
+  get visibleCookiesLinkInBanner() {
+    return $(
+      '.govuk-cookie-banner__message:not([hidden]) .govuk-cookie-banner__content>p>a'
+    )
+  }
+
+  get acceptCookiesButton() {
+    return $("button[data-cookie-banner-action='accept']")
+  }
+
+  get rejectCookiesButton() {
+    return $("button[data-cookie-banner-action='reject']")
+  }
+
+  get hideCookieMessageButton() {
+    return $(
+      ".govuk-cookie-banner__message:not([hidden]) button[data-cookie-banner-action='hide']"
+    )
+  }
+
+  get viewCookiesLink() {
+    return $('div.govuk-button-group>a.govuk-link')
+  }
+
   // Subclasses override when the visible heading is not the first h1.
   get heading() {
     return $('h1')
@@ -311,6 +353,108 @@ class Page {
     // WebDriver only allows cookies for the current page's domain
     await browser.url('/')
     await browser.setCookies([{ name: 'lang', value: targetCookie }])
+  }
+
+  async verifyCookieBannerIsDisplayed() {
+    await expect(this.cookieBanner).toBeDisplayed()
+    await expect(this.cookieBannerHeading).toBeDisplayed()
+    await expect(this.cookieBannerHeading).toHaveText(
+      'Cookies on Report receipt of waste'
+    )
+    await expect(this.cookieBannerContent).toBeDisplayed()
+    await expect(this.cookieBannerContent).toHaveText(
+      'We use some essential cookies to make this service work.\nWe’d also like to use analytics cookies so we can understand how you use the service and make improvements.'
+    )
+    await expect(this.acceptCookiesButton).toBeDisplayed()
+    await expect(this.rejectCookiesButton).toBeDisplayed()
+    await expect(this.viewCookiesLink).toBeDisplayed()
+    await expect(this.viewCookiesLink).toHaveHref('/cookies')
+  }
+
+  async verifyCookieBannerIsNotDisplayed() {
+    await expect(this.cookieBanner).not.toBeDisplayed()
+  }
+
+  async acceptOrRejectCookies(cookieAction) {
+    if (cookieAction.trim() === 'accept') {
+      await this.click(this.acceptCookiesButton)
+    } else {
+      await this.click(this.rejectCookiesButton)
+    }
+  }
+
+  async hideCookieMessage() {
+    await this.click(this.hideCookieMessageButton)
+  }
+
+  async verifyAcceptedOrRejectedCookiesBannerIsDisplayed(cookieAction) {
+    await expect(this.cookieBanner).toBeDisplayed()
+    await expect(this.visibleCookieBannerContent).toBeDisplayed()
+    await expect(this.visibleCookieBannerContent).toHaveText(
+      `You’ve ${cookieAction} analytics cookies. You can change your cookie settings at any time.`
+    )
+    await expect(this.visibleCookiesLinkInBanner).toBeDisplayed()
+    await expect(this.visibleCookiesLinkInBanner).toHaveHref('/cookies')
+    await expect(this.hideCookieMessageButton).toBeDisplayed()
+  }
+
+  async verifyCookiePreferencesSetCookieIsSet(value) {
+    const cookie = await browser.getCookies(['cookie_preferences_set'])
+    expect(cookie[0].value).toBe(value)
+    const expiryDay = new Date(cookie[0].expiry * 1000)
+      .toISOString()
+      .slice(0, 10)
+    const oneYearDay = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10)
+    expect(expiryDay).toBe(oneYearDay)
+  }
+
+  async verifyGACookiesAreSet() {
+    let recordedCookies = []
+    let gaCookie
+    let gaContainerCookie
+    await browser.waitUntil(
+      async () => {
+        recordedCookies = await browser.getCookies()
+        gaCookie = recordedCookies.find((cookie) => cookie.name === '_ga')
+        gaContainerCookie = recordedCookies.find((cookie) =>
+          /^_ga_[A-Z0-9]+$/.test(cookie.name)
+        )
+        return gaCookie !== undefined && gaContainerCookie !== undefined
+      },
+      {
+        timeout: 500,
+        interval: 100,
+        timeoutMsg: 'Analytics cookies were not set within 500ms'
+      }
+    )
+    expect(gaCookie).toBeDefined()
+    expect(gaContainerCookie).toBeDefined()
+
+    // though it should be 2 years, most browsers only allow for 400 days
+    const expectedExpiryDay = new Date(Date.now() + 400 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10)
+    for (const cookie of [gaCookie, gaContainerCookie]) {
+      if (cookie?.expiry === undefined) {
+        throw new Error('Analytics cookie has no expiry')
+      }
+      const expiryDay = new Date(cookie.expiry * 1000)
+        .toISOString()
+        .slice(0, 10)
+      expect(expiryDay).toBe(expectedExpiryDay)
+    }
+  }
+
+  async verifyGACookiesAreNotSet() {
+    const allCookies = await browser.getCookies()
+    const gaCookie = allCookies.find((cookie) => cookie.name === '_ga')
+    const gaContainerCookie = allCookies.find((cookie) =>
+      /^_ga_[A-Z0-9]+$/.test(cookie.name)
+    )
+    expect(gaCookie).toBeUndefined()
+    expect(gaContainerCookie).toBeUndefined()
   }
 }
 

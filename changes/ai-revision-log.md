@@ -699,3 +699,43 @@ Tahir Bashir, 2026-12-02 09:59 UTC, on 329d19063db4
 Adds an always-applied Cursor rule for writing and reviewing frontend UAT scenarios. The spreadsheet update example shows both login tags and reuses the existing processing and WTID outcome steps. The framework rule now limits its instruction to leave scenarios, step definitions and page objects alone to runner or configuration-only changes.
 
 Covers: `.cursor/rules/gherkin-authoring.mdc`, `.cursor/rules/test-framework.mdc`.
+
+## 98. Cookie scenarios stay on both login tags
+
+Padmaja, 2026-12-07 15:19 UTC, on f8891ce6ca6a
+
+The cookie banner scenarios (`@issue=DR-154`) and the cookie preference outlines (`@issue=DR-153`) stay tagged `@defra-id-stub` and `@defra-id-real`, so both regressions select them and `CUCUMBER_EXTRA_TAGS` chooses the login tag. `getRandomPage` is the signed-in pages again: account home, next action, and manage API code. A user who is not signed in opens the UK permit page before choosing a cookie preference. The new steps name `CucumberWorld`. `page-components.js` imports `Given`, `When`, and `Then` from `@wdio/cucumber-framework`.
+
+Covers: `.cursor/rules/jsdoc-types.mdc`, `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`, `.cursor/rules/page-objects.mdc`.
+
+## 99. An unsigned-in user can return after saving cookies
+
+Padmaja, 2026-12-08 16:22 UTC, on ecc16a2bc84a
+
+`CookiesInformation.feature` adds an outline tagged `@defra-id-stub`, `@defra-id-real`, and `@issue=DR-153`. A user who is not signed in chooses to use or refuse analytics cookies, then follows “Go back to the page you were looking at” and is checked on the UK permit page. Both regressions select the outline.
+
+Covers: `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`, `.cursor/rules/page-objects.mdc`.
+
+## 100. A signed-in user can return after saving cookies
+
+Padmaja, 2026-12-08 16:30 UTC, on ecc16a2bc84a
+
+`CookiesInformation.feature` adds a signed-in outline tagged `@defra-id-stub`, `@defra-id-real`, and `@issue=DR-154`. After choosing to use or refuse analytics cookies, the user chooses to return and is checked on the page they came from. A signed-in user comes from account home, next action, or manage API code. A user who is not signed in still comes from the UK permit page, which is now stored the same way. Both regressions select the outline.
+
+Covers: `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`.
+
+## 101. The cookie banner stays after sign-in
+
+Padmaja, 2026-12-09 11:09 UTC, on 28e95050642c
+
+`CookieBanner.feature` adds a scenario on the feature tags `@defra-id-stub`, `@defra-id-real`, and `@issue=DR-154`. A signed-in user is still asked about analytics cookies. Accepting them uses the same confirmation and recorded-preference checks as a user who is not signed in. Both regressions select the scenario.
+
+Covers: `.cursor/rules/gherkin-feature-files.mdc`.
+
+## 102. Signed-in cookie banner checks are two scenarios
+
+Padmaja, 2026-12-09 11:15 UTC, on 28e95050642c
+
+The signed-in cookie banner check in `CookieBanner.feature` is two scenarios on the same feature tags. One signs in and checks the user is still asked about analytics cookies. The other signs in, accepts analytics cookies, and uses the same confirmation and recorded-preference checks as a user who is not signed in. Both regressions select both scenarios.
+
+Covers: `.cursor/rules/gherkin-feature-files.mdc`.
