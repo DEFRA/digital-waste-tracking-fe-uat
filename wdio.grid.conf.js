@@ -66,6 +66,7 @@ export const config = {
       maxInstances,
       ...browserProxyCapability(testEnv, testConfig),
       browserName: 'chrome',
+      'wdio:enforceWebDriverClassic': true,
       'se:downloadsEnabled': true,
       timeouts: sidecarPageTimeouts,
       'goog:chromeOptions': {

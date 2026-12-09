@@ -684,7 +684,23 @@ Amir Intisar (Equal Experts), 2026-12-03 12:53 UTC, on 91512faa074b
 
 Covers: `.cursor/rules/proxy-sessions-report.mdc`.
 
-## 96. Cookie scenarios stay on both login tags
+## 96. Grid enforces WebDriver Classic
+
+Evan Snoswell, 2026-12-04 13:51 UTC, on 7bc783af5b55
+
+`wdio.grid.conf.js` sets `'wdio:enforceWebDriverClassic': true` on its Chrome capability so WebdriverIO does not open a WebDriver BiDi websocket to the grid. Proxying BiDi websockets through ZAP during repeated `reloadSession()` calls caused `session.subscribe` to hang until Cucumber's 120s hook timeout or `bidiResponseTimeout` (180s).
+
+Covers: `.cursor/rules/proxy-sessions-report.mdc`.
+
+## 97. Gherkin authoring guidance for frontend UAT
+
+Tahir Bashir, 2026-12-02 09:59 UTC, on 329d19063db4
+
+Adds an always-applied Cursor rule for writing and reviewing frontend UAT scenarios. The spreadsheet update example shows both login tags and reuses the existing processing and WTID outcome steps. The framework rule now limits its instruction to leave scenarios, step definitions and page objects alone to runner or configuration-only changes.
+
+Covers: `.cursor/rules/gherkin-authoring.mdc`, `.cursor/rules/test-framework.mdc`.
+
+## 98. Cookie scenarios stay on both login tags
 
 Padmaja, 2026-12-07 15:19 UTC, on f8891ce6ca6a
 
@@ -692,7 +708,7 @@ The cookie banner scenarios (`@issue=DR-154`) and the cookie preference outlines
 
 Covers: `.cursor/rules/jsdoc-types.mdc`, `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`, `.cursor/rules/page-objects.mdc`.
 
-## 97. An unsigned-in user can return after saving cookies
+## 99. An unsigned-in user can return after saving cookies
 
 Padmaja, 2026-12-08 16:22 UTC, on ecc16a2bc84a
 
@@ -700,7 +716,7 @@ Padmaja, 2026-12-08 16:22 UTC, on ecc16a2bc84a
 
 Covers: `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`, `.cursor/rules/page-objects.mdc`.
 
-## 98. A signed-in user can return after saving cookies
+## 100. A signed-in user can return after saving cookies
 
 Padmaja, 2026-12-08 16:30 UTC, on ecc16a2bc84a
 
@@ -708,7 +724,7 @@ Padmaja, 2026-12-08 16:30 UTC, on ecc16a2bc84a
 
 Covers: `.cursor/rules/gherkin-feature-files.mdc`, `.cursor/rules/step-definitions.mdc`.
 
-## 99. The cookie banner stays after sign-in
+## 101. The cookie banner stays after sign-in
 
 Padmaja, 2026-12-09 11:09 UTC, on 28e95050642c
 
@@ -716,7 +732,7 @@ Padmaja, 2026-12-09 11:09 UTC, on 28e95050642c
 
 Covers: `.cursor/rules/gherkin-feature-files.mdc`.
 
-## 100. Signed-in cookie banner checks are two scenarios
+## 102. Signed-in cookie banner checks are two scenarios
 
 Padmaja, 2026-12-09 11:15 UTC, on 28e95050642c
 
