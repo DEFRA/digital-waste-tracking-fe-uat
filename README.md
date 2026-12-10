@@ -96,7 +96,7 @@ export xapikey=<cdp-api-key>
 
 Local Docker and the admin UI CI sign in with floci-az when the browser opens the admin UI. No username or password is entered.
 
-On a CDP environment the browser is sent to Microsoft Entra ID. The username is `adminUiUsername` in that environment's support file. The password is `adminUiPassword` in `env.sh`.
+On a CDP environment the browser is sent to Microsoft Entra ID. The username is `adminUiUsername` in that environment's support file. The password is `adminUiPassword` in `env.sh`. An account with no admin role is `adminUiDeniedUsername` in the same file, and its password is `adminUiDeniedPassword` in `env.sh`. When `ENVIRONMENT` is `local`, those scenarios do not sign in with that account.
 
 The admin UI address is `adminUiBaseUrl` in the support JSON. `ADMIN_UI_BASE_URL` overrides it when set.
 

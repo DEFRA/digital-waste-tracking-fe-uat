@@ -67,6 +67,14 @@ export class TestEnv {
     return process.env.adminUiPassword
   }
 
+  /**
+   * Password for an Entra account that can sign in but has no admin role.
+   * @returns {string|undefined}
+   */
+  get adminUiDeniedPassword() {
+    return process.env.adminUiDeniedPassword
+  }
+
   /** @returns {string|undefined} */
   get adminUiBaseUrl() {
     return process.env.ADMIN_UI_BASE_URL

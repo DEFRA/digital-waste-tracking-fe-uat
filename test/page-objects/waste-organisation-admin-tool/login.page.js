@@ -46,6 +46,25 @@ class AdminToolLoginPage extends Page {
   }
 
   /**
+   * @param {string} baseUrl
+   * @param {string} pathname
+   */
+  openPath(baseUrl, pathname) {
+    return browser.url(new URL(pathname, baseUrl).href)
+  }
+
+  /**
+   * Opens the sign-in page asking to return to pathname after Entra.
+   * @param {string} baseUrl
+   * @param {string} pathname
+   */
+  openSignInFor(baseUrl, pathname) {
+    const signIn = new URL('/sign-in', baseUrl)
+    signIn.searchParams.set('redirectTo', pathname)
+    return browser.url(signIn.href)
+  }
+
+  /**
    * Selects "Continue to sign in" on the admin tool's own sign in page
    * (DWTSPI-532), if it's on it, and waits to leave it.
    * @param {string} baseUrl
@@ -171,6 +190,41 @@ class AdminToolLoginPage extends Page {
     await expect(
       $('.govuk-service-navigation__link=Waste organisations')
     ).toBeDisplayed()
+  }
+
+  /**
+   * The page shown to someone who has signed in without the admin role.
+   * @param {string} baseUrl
+   * @param {string} environment
+   * @param {string} pathname
+   */
+  async verifyNoAccess(baseUrl, environment, pathname) {
+    const admin = new URL(baseUrl)
+    await browser.waitUntil(
+      async () => {
+        const current = new URL(await browser.getUrl())
+        return current.origin === admin.origin && current.pathname === pathname
+      },
+      { timeoutMsg: `No-access page was not shown at ${pathname}` }
+    )
+    await this.waitForPageToLoad()
+    await this.verifyPageTitle(
+      null,
+      'en',
+      adminUiPageTitle('You do not have access to this service', environment)
+    )
+    await expect($('[data-testid="app-heading-title"]')).toHaveText(
+      'You do not have access to this service'
+    )
+    const email = 'wastetracking_developers@defra.gov.uk'
+    await expect($('main p.govuk-body')).toHaveText(
+      `If you think you should have access, email ${email}.`
+    )
+    const link = $('main p.govuk-body a')
+    await expect(link).toHaveText(email)
+    await expect(link).toHaveAttribute('href', `mailto:${email}`)
+    await expect($('.govuk-service-navigation')).not.toBeExisting()
+    await expect($('main .govuk-button')).not.toBeExisting()
   }
 
   /**

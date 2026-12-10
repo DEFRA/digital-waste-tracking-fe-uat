@@ -747,3 +747,19 @@ Padmaja, 2026-12-10 11:56 UTC, on 444979adaaf2
 `registerAndLoginViaStub` keeps the first user's Defra ID relationship on `testMemory.relationshipId`. `registerAnotherUserViaDefraIdStub` sends that relationship as `relationshipId` and `testMemory.organisationId` as `organisationId`. The service-charge scenario that signs in a second user of the same organisation was registering them with those two ids swapped, so the stub did not attach them to the organisation that already had a payment in progress.
 
 Covers: `test/step-definitions/defra-id.js`.
+
+## 104. An account with no admin role is refused
+
+Amir Intisar (Equal Experts), 2026-12-10 07:49 UTC, on 08a6aa9bedae
+
+`Login.feature` signs in with `adminUiDeniedUsername` and checks the no-access page on the home page, software providers, and waste organisations. A signed-in user who opens the sign-in page for software providers is sent there and shown the same page, not the sign-in form. The password is `adminUiDeniedPassword`. When `ENVIRONMENT` is `local`, those scenarios do not sign in, because floci-az signs in as an admin.
+
+Covers: `.cursor/rules/config-and-paths.mdc`.
+
+## 105. Admin UI CI skips incompatible scenarios
+
+Amir Intisar (Equal Experts), 2026-12-10 08:44 UTC, on 08a6aa9bedae
+
+`test:grid:admin-ui-ci` runs the same grid spec as `test:grid:admin-ui`, `test/features/waste-organisation-admin-ui/`. It sets `CUCUMBER_EXTRA_TAGS` to `not @CI_INCOMPATIBLE`. `test:grid:admin-ui` still runs every scenario in that folder.
+
+Covers: `.cursor/rules/test-framework.mdc`.

@@ -23,6 +23,7 @@
     "test:grid:smoke:defra-id-real": "npm run clean && CUCUMBER_EXTRA_TAGS='@smoke and @defra-id-real' wdio run wdio.grid.conf.js",
     "test:grid:debug": "npm run clean && DEBUG=true wdio run wdio.grid.conf.js",
     "test:grid:admin-ui": "npm run clean && wdio run wdio.grid.conf.js --spec ./test/features/waste-organisation-admin-ui/*.feature",
+    "test:grid:admin-ui-ci": "npm run clean && CUCUMBER_EXTRA_TAGS='not @CI_INCOMPATIBLE' wdio run wdio.grid.conf.js --spec ./test/features/waste-organisation-admin-ui/*.feature",
     "test:browserstack:regression:defra-id-stub": "npm run clean && CUCUMBER_EXTRA_TAGS='not @smoke and @defra-id-stub' wdio run wdio.browserstack.conf.js",
     "test:browserstack:regression:defra-id-real": "npm run clean && CUCUMBER_EXTRA_TAGS='not @smoke and @defra-id-real' wdio run wdio.browserstack.conf.js",
     "test:browserstack:smoke:defra-id-stub": "npm run clean && CUCUMBER_EXTRA_TAGS='@smoke and @defra-id-stub' wdio run wdio.browserstack.conf.js",
