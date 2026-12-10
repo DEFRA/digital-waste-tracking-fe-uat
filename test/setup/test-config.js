@@ -56,6 +56,14 @@ export class TestConfig {
     return this.#string('adminUiUsername')
   }
 
+  /**
+   * An Entra account that can sign in but has no admin role.
+   * @returns {string}
+   */
+  get adminUiDeniedUsername() {
+    return this.#string('adminUiDeniedUsername')
+  }
+
   /** @returns {string} */
   get cognitoOAuthBaseUrl() {
     return this.#string('cognitoOAuthBaseUrl')

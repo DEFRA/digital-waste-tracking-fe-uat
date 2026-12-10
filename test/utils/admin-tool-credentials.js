@@ -17,3 +17,26 @@ export function getAdminUiCredentials(world) {
 
   return { username, password }
 }
+
+/**
+ * An Entra account that authenticates and is then refused by the admin tool.
+ * @param {import('../types/globals.js').CucumberWorld} world
+ */
+export function getDeniedAdminUiCredentials(world) {
+  const username = world.testConfig.adminUiDeniedUsername
+  const password = world.testEnv.adminUiDeniedPassword
+
+  if (!username) {
+    throw new Error(
+      'adminUiDeniedUsername is not set in the environment config file'
+    )
+  }
+
+  if (!password) {
+    throw new Error(
+      'adminUiDeniedPassword is not set. Add export adminUiDeniedPassword=<value> to env.sh'
+    )
+  }
+
+  return { username, password }
+}

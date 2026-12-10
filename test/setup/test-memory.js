@@ -200,4 +200,13 @@ export class TestMemory {
 
   /** @type {string|undefined} */
   olderSecretGeneratedOn
+
+  /**
+   * Local floci-az signs in as an admin, so the no-role account is not used.
+   * @type {boolean|undefined}
+   */
+  deniedAdminSignInNotUsed
+
+  /** @type {string|undefined} */
+  adminPath
 }
