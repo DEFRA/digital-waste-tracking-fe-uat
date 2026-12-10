@@ -161,7 +161,7 @@ async function registerAndLoginViaStub(context) {
   const organisationDetails =
     await DefraIdStubPage.getFirstOrganisationDetails()
   context.testMemory.organisationId = organisationDetails.organisationId
-  context.relationshipId = organisationDetails.relationshipId
+  context.testMemory.relationshipId = organisationDetails.relationshipId
   context.testMemory.organisationName = 'Some Receiver Org'
   await DefraIdStubPage.selectFirstOrganisation()
 
@@ -185,14 +185,14 @@ async function registerAndLoginViaStub(context) {
 async function registerAnotherUserViaDefraIdStub(context) {
   expect(context.testMemory.organisationId).toBeDefined()
   expect(context.testMemory.organisationName).toBeDefined()
-  expect(context.relationshipId).toBeDefined()
+  expect(context.testMemory.relationshipId).toBeDefined()
 
   context.differentUserEmail = `test${Date.now()}@test.com`
   const response = await context.testMemory.apis.defraIdStubAPI.registerNewUser(
     context.differentUserEmail,
     {
-      organisationId: context.relationshipId,
-      relationshipId: context.testMemory.organisationId,
+      organisationId: context.testMemory.organisationId,
+      relationshipId: context.testMemory.relationshipId,
       organisationName: context.testMemory.organisationName
     }
   )
