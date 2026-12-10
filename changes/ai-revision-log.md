@@ -763,3 +763,11 @@ Amir Intisar (Equal Experts), 2026-12-10 08:44 UTC, on 08a6aa9bedae
 `test:grid:admin-ui-ci` runs the same grid spec as `test:grid:admin-ui`, `test/features/waste-organisation-admin-ui/`. It sets `CUCUMBER_EXTRA_TAGS` to `not @CI_INCOMPATIBLE`. `test:grid:admin-ui` still runs every scenario in that folder.
 
 Covers: `.cursor/rules/test-framework.mdc`.
+
+## 106. The admin UI CI script matches the other CI names
+
+Amir Intisar (Equal Experts), 2026-12-10 16:17 UTC, on e96f27b990d1
+
+`test:grid:admin-ui-ci` is renamed to `test:grid:ci:admin-ui`. It still runs `test/features/waste-organisation-admin-ui/` on the grid with `CUCUMBER_EXTRA_TAGS` set to `not @CI_INCOMPATIBLE`. `test:grid:admin-ui` still runs every scenario in that folder.
+
+Covers: `.cursor/rules/test-framework.mdc`.
