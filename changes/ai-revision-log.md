@@ -739,3 +739,11 @@ Padmaja, 2026-12-09 11:15 UTC, on 28e95050642c
 The signed-in cookie banner check in `CookieBanner.feature` is two scenarios on the same feature tags. One signs in and checks the user is still asked about analytics cookies. The other signs in, accepts analytics cookies, and uses the same confirmation and recorded-preference checks as a user who is not signed in. Both regressions select both scenarios.
 
 Covers: `.cursor/rules/gherkin-feature-files.mdc`.
+
+## 103. A second stub user joins the same organisation
+
+Padmaja, 2026-12-10 11:56 UTC, on 444979adaaf2
+
+`registerAndLoginViaStub` keeps the first user's Defra ID relationship on `testMemory.relationshipId`. `registerAnotherUserViaDefraIdStub` sends that relationship as `relationshipId` and `testMemory.organisationId` as `organisationId`. The service-charge scenario that signs in a second user of the same organisation was registering them with those two ids swapped, so the stub did not attach them to the organisation that already had a payment in progress.
+
+Covers: `test/step-definitions/defra-id.js`.
