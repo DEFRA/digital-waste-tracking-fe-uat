@@ -3,6 +3,8 @@ import { Page } from '../page.js'
 import { adminUiPageTitle } from '../../utils/software-provider-environment.js'
 
 const entraOrigin = 'https://login.microsoftonline.com'
+const accountLookupError =
+  'There was an issue looking up your account. Tap Next to try again.'
 
 /**
  * Signing in to the admin tool with Entra ID.
@@ -117,11 +119,7 @@ class AdminToolLoginPage extends Page {
   async signInWithEntra(username, password, baseUrl) {
     await this.emailInput.waitForDisplayed()
     await this.emailInput.setValue(username)
-    await this.click(this.nextButton)
-    await this.#waitUntil(
-      () => this.passwordHeading.isDisplayed(),
-      'Entra ID did not open the password page'
-    )
+    await this.#openPasswordPage()
 
     await this.passwordInput.waitForDisplayed()
     await this.passwordInput.click()
@@ -273,6 +271,54 @@ class AdminToolLoginPage extends Page {
     } catch {
       return false
     }
+  }
+
+  /**
+   * Clicks Next, and clicks it again when Entra cannot look the account up.
+   */
+  async #openPasswordPage() {
+    await this.click(this.nextButton)
+    let outcome = await this.#waitForUsernameResult(false)
+
+    for (let retry = 0; outcome === accountLookupError && retry < 3; retry++) {
+      await this.click(this.nextButton)
+      outcome = await this.#waitForUsernameResult(true)
+    }
+
+    if (outcome !== 'password') {
+      throw new Error(`Entra ID rejected the sign-in: ${outcome}`)
+    }
+  }
+
+  /**
+   * Waits until the password page opens or Entra shows an error.
+   * After a retry, the previous lookup message is ignored until it clears.
+   * @param {boolean} ignoreLookupUntilClear
+   * @returns {Promise<string>} `password`, or the Entra error text
+   */
+  async #waitForUsernameResult(ignoreLookupUntilClear) {
+    let cleared = !ignoreLookupUntilClear
+    let entraError = ''
+
+    await browser.waitUntil(
+      async () => {
+        if (await this.passwordHeading.isDisplayed()) return true
+
+        const text = await this.#entraErrorText()
+        if (!cleared) {
+          if (text !== accountLookupError) cleared = true
+          return false
+        }
+
+        if (!text) return false
+        entraError = text
+        return true
+      },
+      { timeoutMsg: 'Entra ID did not open the password page' }
+    )
+
+    if (await this.passwordHeading.isDisplayed()) return 'password'
+    return entraError
   }
 
   /**
