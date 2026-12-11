@@ -134,6 +134,7 @@ When(
   /** @this {import('../types/globals.js').CucumberWorld} */ async function (
     cookieChoice
   ) {
+    await MyAccountHomePage.verifyUserIsOnMyAccountHomePage()
     this.testMemory.currentPage = await getRandomPage()
     await this.testMemory.currentPage.open()
     await this.testMemory.currentPage.clickLinkInFooter('Cookies')
