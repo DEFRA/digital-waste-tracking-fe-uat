@@ -4,7 +4,7 @@ Feature: Software providers
   I want to see and create software provider credentials
   So that software providers can be easily managed
 
-  @issue=DWTSPI-456 @browserstack-admin-ui
+  @issue=DWTSPI-456 @browserstack-admin-ui @admin-ui-smoke
   Scenario: all clients from the client sync service are shown
     Given the user navigates to the software providers page
     When the get-all-clients endpoint is called

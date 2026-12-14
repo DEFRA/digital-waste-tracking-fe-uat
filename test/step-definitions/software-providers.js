@@ -154,7 +154,8 @@ When(
 When(
   'the user generates credentials for a new client',
   /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
-    this.testMemory.createdClientName = uniqueClientName()
+    this.testMemory.createdClientName =
+      this.testEnv.adminUiSmokeClientName ?? uniqueClientName()
     await CreateClientCredentialsPage.enterClientName(
       this.testMemory.createdClientName
     )
@@ -378,11 +379,10 @@ After(
     if (!clientId || !clientSyncApi) return
 
     const response = await clientSyncApi.deleteClient(clientId, true)
-    // 404 is a client the scenario already deleted in the browser
-    if (![200, 204, 404].includes(response.statusCode)) {
-      throw new Error(
-        `Deleting client ${clientId} returned ${response.statusCode}`
-      )
-    }
+    // 204 is a successful delete. 404 is a client the scenario already deleted in the browser.
+    if ([200, 204, 404].includes(response.statusCode)) return
+    throw new Error(
+      `Deleting client ${clientId} returned ${response.statusCode}`
+    )
   }
 )

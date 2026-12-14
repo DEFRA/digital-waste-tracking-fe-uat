@@ -1,0 +1,7 @@
+{
+  "adminUiBaseUrl": "https://digital-waste-tracking-admin-ui.prod.cdp-int.defra.cloud",
+  "adminUiUsername": "SA-dwt-test-admin-dev@defra.onmicrosoft.com",
+  "adminUiDeniedUsername": "SA-dwt-test-admin-tst@defra.onmicrosoft.com",
+  "wasteMovementExternalApiBaseUrl": "https://waste-tracking.api.defra.gov.uk",
+  "wasteMovementClientSyncApiBaseUrl": "https://dwt-client-sync.prod.cdp-int.defra.cloud"
+}

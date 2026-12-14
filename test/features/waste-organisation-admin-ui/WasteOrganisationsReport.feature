@@ -42,6 +42,17 @@ Feature: Waste organisations report
     Then the downloaded CSV filename should match the "full_range" fixture
     And the downloaded CSV contents should match the "full_range" fixture
 
+  # production smoke test, but can also be run other CDP environments. 
+  # organisations are always registered in the last month, so the
+  # search returns results. It is not run in CI.
+  @ci-incompatible @admin-ui-smoke
+  Scenario: organisations registered in the last month are displayed and can be downloaded
+    Given the user navigates to the waste organisations report page
+    When the user searches for organisations registered in the last month
+    Then the waste organisations report results for that period should be displayed
+    And the user downloads the waste organisations report CSV for the "last_month" date range
+    Then the downloaded CSV filename should match the "last_month" fixture
+
   Scenario Outline: invalid date input displays a validation error
     Given the user navigates to the waste organisations report page
     When the user enters invalid dates for "<fixture>"

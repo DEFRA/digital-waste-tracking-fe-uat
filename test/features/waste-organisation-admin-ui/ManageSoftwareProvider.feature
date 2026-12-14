@@ -31,7 +31,7 @@ Feature: Manage a software provider
     When the user reloads the software provider page
     Then the newest secret should not be tagged as new
 
-  @issue=DWTSPI-466 @issue=DWTSPI-496 @issue=DWTSPI-505 @issue=DWTSPI-518
+  @issue=DWTSPI-466 @issue=DWTSPI-496 @issue=DWTSPI-505 @issue=DWTSPI-518 @admin-ui-smoke
   Scenario: removing the older secret asks first, then leaves one secret
     Given the user is on the create client credentials page
     When the user generates credentials for a new client
@@ -53,7 +53,7 @@ Feature: Manage a software provider
     When the user reloads the software provider page
     Then the secret removed message should not be displayed
 
-  @issue=DWTSPI-466 @issue=DWTSPI-505 @issue=DWTSPI-518
+  @issue=DWTSPI-466 @issue=DWTSPI-505 @issue=DWTSPI-518 @admin-ui-smoke
   Scenario: replacing the only secret asks first, then shows the new secret once
     Given the user is on the create client credentials page
     When the user generates credentials for a new client
@@ -74,7 +74,7 @@ Feature: Manage a software provider
     When the user reloads the software provider page
     Then the newest secret should not be tagged as new
 
-  @issue=DWTSPI-469
+  @issue=DWTSPI-469 @admin-ui-smoke
   Scenario: deleting a software provider asks first, then removes it from the list
     Given the user is on the create client credentials page
     When the user generates credentials for a new client

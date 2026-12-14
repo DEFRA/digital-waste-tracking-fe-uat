@@ -450,6 +450,46 @@ export function formatSearchDateForDisplay(isoDate) {
   })
 }
 
+function londonCalendarDate(date) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date)
+  const value = (type) => Number(parts.find((part) => part.type === type).value)
+
+  return {
+    year: value('year'),
+    month: value('month'),
+    day: value('day')
+  }
+}
+
+function toIsoDate({ year, month, day }) {
+  const pad = (part) => String(part).padStart(2, '0')
+  return `${year}-${pad(month)}-${pad(day)}`
+}
+
+// The UK dates from one calendar month ago through today. A shorter month
+// clamps the day, and the page rejects a To date after today.
+export function registrationPeriodEndingToday(now = new Date()) {
+  const end = londonCalendarDate(now)
+  const previousMonth = new Date(Date.UTC(end.year, end.month - 2, 1))
+  const lastDay = new Date(
+    Date.UTC(previousMonth.getUTCFullYear(), previousMonth.getUTCMonth() + 1, 0)
+  ).getUTCDate()
+
+  return {
+    startDate: toIsoDate({
+      year: previousMonth.getUTCFullYear(),
+      month: previousMonth.getUTCMonth() + 1,
+      day: Math.min(end.day, lastDay)
+    }),
+    endDate: toIsoDate(end)
+  }
+}
+
 export function formatSearchDateAsYymmdd(isoDate) {
   const [year, month, day] = isoDate.split('-')
   return `${year.slice(2)}${month}${day}`

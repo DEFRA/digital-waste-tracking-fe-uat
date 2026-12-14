@@ -75,6 +75,15 @@ export class TestEnv {
     return process.env.adminUiDeniedPassword
   }
 
+  /**
+   * Fixed software-provider client name. Unset or blank keeps a random name.
+   * @returns {string|undefined}
+   */
+  get adminUiSmokeClientName() {
+    const name = process.env.ADMIN_UI_SMOKE_CLIENT_NAME?.trim()
+    return name || undefined
+  }
+
   /** @returns {string|undefined} */
   get adminUiBaseUrl() {
     return process.env.ADMIN_UI_BASE_URL
