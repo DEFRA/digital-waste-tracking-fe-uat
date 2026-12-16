@@ -835,3 +835,11 @@ Amir Intisar (Equal Experts), 2026-12-14 18:27 UTC, on 38ddaf281e5f
 When `npm_lifecycle_event` is `test:grid:smoke:admin-ui`, Allure request headers replace Basic `Authorization` with `[REDACTED]`, and a client list attachment replaces each `clientName` with `[REDACTED]`. `SmokeAllureReporter` replaces `elementSendKeys` text that is `adminUiPassword` or `adminUiDeniedPassword`, and `getElementText` of `[data-testid="client-secret"]`. `screenshotOnFailure` does not capture `/software-providers/credentials/`. Other runs are unchanged. Bearer tokens stay redacted on every run.
 
 Covers: `.cursor/rules/config-and-paths.mdc`.
+
+## 115. Ext-test has the external API URL
+
+Amir Intisar (Equal Experts), 2026-12-16 18:47 UTC, on fd247eb46be2
+
+`test/support/ext-test.config.json` includes `wasteMovementExternalApiBaseUrl`: `https://waste-movement-external-api.api.ext-test.cdp-int.defra.cloud`. The same host pattern is already in the dev, test, and perf-test support files.
+
+Covers: `.cursor/rules/config-and-paths.mdc`.
