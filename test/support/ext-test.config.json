@@ -8,5 +8,6 @@
   "govUKBaseUrl": "https://signin.integration.account.gov.uk",
   "govPayBaseUrl": "https://publicapi.payments.service.gov.uk/v1/payments",
   "wasteOrganisationFrontendBaseUrl": "https://waste-tracking.integration.defra.gov.uk",
+  "wasteMovementExternalApiBaseUrl": "https://waste-movement-external-api.api.ext-test.cdp-int.defra.cloud",
   "wasteMovementClientSyncApiBaseUrl": "https://dwt-client-sync.ext-test.cdp-int.defra.cloud"
 }
