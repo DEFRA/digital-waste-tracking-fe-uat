@@ -72,7 +72,7 @@ Set `PROFILE` to the runner after `test:`. `source:clean:test:report` sources `e
 - `regression:defra-id-real` is `not @smoke and @defra-id-real`
 - `smoke:defra-id-stub` is `@smoke and @defra-id-stub`, and `smoke:defra-id-real` is `@smoke and @defra-id-real`
 - `debug` sets `DEBUG=true` and does not add a tag. Pass one feature with `--spec`.
-- `admin-ui` runs `test/features/waste-organisation-admin-ui/`. BrowserStack also filters to `@browserstack-admin-ui`.
+- `admin-ui` runs `test/features/waste-organisation-admin-ui/`. BrowserStack also filters to `@browserstack-admin-ui`. `grid:smoke:admin-ui` is that same grid spec with `@admin-ui-smoke`. Set `ENVIRONMENT` to `perf-test`, `ext-test`, or `prod`. `ADMIN_UI_SMOKE_CLIENT_NAME` is the client name and is already set.
 
 ```bash
 PROFILE=local:regression:defra-id-stub npm run source:clean:test:report
@@ -100,7 +100,7 @@ On a CDP environment the browser is sent to Microsoft Entra ID. The username is 
 
 The admin UI address is `adminUiBaseUrl` in the support JSON. `ADMIN_UI_BASE_URL` overrides it when set.
 
-Run the admin UI on local Chrome with `PROFILE=local:admin-ui npm run source:clean:test:report`. The admin UI's CI runs the same features with `PROFILE=grid:admin-ui npm test`, against its compose stack with Chrome in a container, through ZAP, then `npm run test:zap` (see the admin UI's README).
+Run the admin UI on local Chrome with `PROFILE=local:admin-ui npm run source:clean:test:report`. The admin UI's CI runs the same features with `PROFILE=grid:admin-ui npm test`, against its compose stack with Chrome in a container, through ZAP, then `npm run test:zap` (see the admin UI's README). `PROFILE=grid:smoke:admin-ui` runs the scenarios tagged `@admin-ui-smoke` on the grid. Set `ENVIRONMENT` to `perf-test`, `ext-test`, or `prod` for those targets. `ENVIRONMENT=prod` reads `test/support/prod.config.json`, which has the admin UI URLs and usernames only. Client-sync uses `CLIENT_SYNC_STS_AUDIENCE`. `ADMIN_UI_SMOKE_CLIENT_NAME` is already set, and every new software-provider client uses it. A 204 from the client-sync delete is a successful delete.
 
 ## Production
 

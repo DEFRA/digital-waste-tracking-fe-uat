@@ -10,6 +10,7 @@ import {
   formatSearchDateForDisplay,
   mapExpectedCsvRows,
   parseIsoDateToFormFields,
+  registrationPeriodEndingToday,
   sortOrganisationsForReport
 } from '../data/expected-organisations-by-date-range.js'
 import {
@@ -18,7 +19,12 @@ import {
 } from '../utils/csv-parser.js'
 import { signInIfAsked } from '../utils/sign-in-to-admin-tool.js'
 
-function getDateRangeFixture(fixtureKey) {
+function getDateRangeFixture(fixtureKey, world) {
+  // The last month is not seeded data. The search step stores its dates.
+  if (fixtureKey === 'last_month') {
+    return recentRegistrationPeriod(world)
+  }
+
   const fixture = DATE_RANGE_FIXTURES[fixtureKey]
   if (!fixture) {
     throw new Error(`Unknown date range fixture: ${fixtureKey}`)
@@ -32,6 +38,17 @@ function getFrontendValidationFixture(fixtureKey) {
     throw new Error(`Unknown frontend validation fixture: ${fixtureKey}`)
   }
   return fixture
+}
+
+/** @param {import('../types/globals.js').CucumberWorld} world */
+function recentRegistrationPeriod(world) {
+  const period = world.testMemory.recentRegistrationPeriod
+  if (!period) {
+    throw new Error(
+      'Search for organisations registered in the last month before checking the report'
+    )
+  }
+  return period
 }
 
 function mapExpectedRows(expectedOrganisations) {
@@ -104,7 +121,7 @@ When(
   /** @this {import('../types/globals.js').CucumberWorld} */ async function (
     fixtureKey
   ) {
-    const fixture = getDateRangeFixture(fixtureKey)
+    const fixture = getDateRangeFixture(fixtureKey, this)
     this.testMemory.downloadedCsv =
       await WasteOrganisationsReportPage.downloadCsvReport({
         startDate: fixture.startDate,
@@ -164,7 +181,7 @@ Then(
   /** @this {import('../types/globals.js').CucumberWorld} */ async function (
     fixtureKey
   ) {
-    const fixture = getDateRangeFixture(fixtureKey)
+    const fixture = getDateRangeFixture(fixtureKey, this)
     const filenamePattern = buildExpectedCsvFilenameRegex(
       fixture.startDate,
       fixture.endDate
@@ -187,6 +204,45 @@ Then(
     )
 
     assertWasteOrganisationsCsvMatches(actualRows, expectedRows)
+  }
+)
+
+When(
+  'the user searches for organisations registered in the last month',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
+    const period = registrationPeriodEndingToday()
+    this.testMemory.recentRegistrationPeriod = period
+
+    await WasteOrganisationsReportPage.enterFromDate(
+      parseIsoDateToFormFields(period.startDate)
+    )
+    await WasteOrganisationsReportPage.enterToDate(
+      parseIsoDateToFormFields(period.endDate)
+    )
+    await WasteOrganisationsReportPage.clickSearch()
+  }
+)
+
+Then(
+  'the waste organisations report results for that period should be displayed',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
+    const { startDate, endDate } = recentRegistrationPeriod(this)
+    const expectedTimeframe =
+      `Waste organisations registered from ${formatSearchDateForDisplay(startDate)} ` +
+      `to ${formatSearchDateForDisplay(endDate)}`
+
+    await WasteOrganisationsReportPage.verifySearchTimeframe(expectedTimeframe)
+
+    const rows = await WasteOrganisationsReportPage.rowElements
+    if (rows.length === 0) {
+      throw new Error(
+        'Expected organisations registered in the last month, and the report showed none'
+      )
+    }
+
+    await WasteOrganisationsReportPage.verifyResultsCount(rows.length)
+    await WasteOrganisationsReportPage.verifyTableHeaders()
+    await WasteOrganisationsReportPage.verifyResultsActionsAreDisplayed()
   }
 )
 

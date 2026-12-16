@@ -7,8 +7,10 @@ import { ApiFactory } from '../utils/apis/api-factory.js'
 import { initialiseAccessibilityChecking } from '../utils/accessibility-checking.js'
 import {
   ALLURE_ISSUE_LINK_TEMPLATE,
-  addAllureIssueLinksFromPickleTags
+  addAllureIssueLinksFromPickleTags,
+  smokeAllureRedaction
 } from '../utils/allure-utils.js'
+import SmokeAllureReporter from './smoke-allure-reporter.js'
 import { TestMemory } from './test-memory.js'
 
 const log = logger('wdio')
@@ -125,7 +127,7 @@ export function reporters({
   return [
     spec,
     [
-      'allure',
+      SmokeAllureReporter,
       {
         outputDir: 'allure-results',
         issueLinkTemplate: ALLURE_ISSUE_LINK_TEMPLATE,
@@ -227,11 +229,20 @@ export function recordChromeSession(testMemory) {
 
 /**
  * Saves a screenshot when the step or scenario failed.
+ * The admin UI smoke script skips the credentials page, which shows the client secret.
  * @param {{ passed?: boolean, error?: unknown }} result
  * @param {string} where
  */
 export async function screenshotOnFailure(result, where) {
   if (result.passed !== false && !result.error) return
+  try {
+    if (smokeAllureRedaction()) {
+      const url = await browser.getUrl()
+      if (url.includes('/software-providers/credentials/')) return
+    }
+  } catch {
+    // The URL could not be read. Still try to save the failure screenshot.
+  }
   try {
     await browser.takeScreenshot()
   } catch (error) {

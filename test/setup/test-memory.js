@@ -141,6 +141,9 @@ export class TestMemory {
   /** @type {string|undefined} */
   dateRangeFixtureKey
 
+  /** @type {{ startDate: string, endDate: string }|undefined} */
+  recentRegistrationPeriod
+
   /** @type {string|undefined} */
   frontendValidationFixtureKey
 

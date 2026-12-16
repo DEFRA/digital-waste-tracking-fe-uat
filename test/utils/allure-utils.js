@@ -1,17 +1,40 @@
 import allure, { addLink, addTag } from '@wdio/allure-reporter'
 
+/** True when `npm run test:grid:smoke:admin-ui` started this process. */
+export function smokeAllureRedaction() {
+  return process.env.npm_lifecycle_event === 'test:grid:smoke:admin-ui'
+}
+
 /**
- * A copy of the headers with bearer tokens redacted, as they're live credentials.
+ * A copy of the headers with live credentials redacted.
+ * Bearer tokens are always redacted. Basic auth is redacted for the admin UI smoke script.
  * @param {Object} headers - Request headers
  * @returns {Object}
  */
-function redactBearerTokens(headers) {
+function redactRequestHeaders(headers) {
+  const redactBasic = smokeAllureRedaction()
   return Object.fromEntries(
-    Object.entries(headers ?? {}).map(([key, value]) => [
-      key,
-      String(value).startsWith('Bearer ') ? '[REDACTED]' : value
-    ])
+    Object.entries(headers ?? {}).map(([key, value]) => {
+      const text = String(value)
+      if (text.startsWith('Bearer ')) return [key, '[REDACTED]']
+      if (redactBasic && text.startsWith('Basic ')) return [key, '[REDACTED]']
+      return [key, value]
+    })
   )
+}
+
+/**
+ * A copy of a client list with each clientName hidden. The caller's array is left as it was.
+ * @param {unknown} body
+ * @returns {unknown}
+ */
+function redactClientNames(body) {
+  if (!smokeAllureRedaction() || !Array.isArray(body)) return body
+  return body.map((item) => {
+    if (!item || typeof item !== 'object' || !('clientName' in item))
+      return item
+    return { ...item, clientName: '[REDACTED]' }
+  })
 }
 
 /**
@@ -38,7 +61,7 @@ export async function logAllureRequest(
     allure.addAttachment('Request URL', url, 'text/plain')
     allure.addAttachment(
       'Request Headers',
-      JSON.stringify(redactBearerTokens(headers), null, 2),
+      JSON.stringify(redactRequestHeaders(headers), null, 2),
       'application/json'
     )
     if (httpProxy) {
@@ -95,7 +118,7 @@ export async function logAllureResponse(
     if (body) {
       allure.addAttachment(
         'Response Body',
-        JSON.stringify(body, null, 2),
+        JSON.stringify(redactClientNames(body), null, 2),
         'application/json'
       )
     }

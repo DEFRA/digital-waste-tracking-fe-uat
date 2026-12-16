@@ -771,3 +771,67 @@ Amir Intisar (Equal Experts), 2026-12-10 16:17 UTC, on e96f27b990d1
 `test:grid:admin-ui-ci` is renamed to `test:grid:ci:admin-ui`. It still runs `test/features/waste-organisation-admin-ui/` on the grid with `CUCUMBER_EXTRA_TAGS` set to `not @CI_INCOMPATIBLE`. `test:grid:admin-ui` still runs every scenario in that folder.
 
 Covers: `.cursor/rules/test-framework.mdc`.
+
+## 107. The admin UI CI skip tag is @ci-incompatible
+
+Amir Intisar (Equal Experts), 2026-12-14 16:39 UTC, on 38ddaf281e5f
+
+`@CI_INCOMPATIBLE` is renamed to `@ci-incompatible` on the no-role login scenarios and the last-month waste organisations report. `test:grid:ci:admin-ui` sets `CUCUMBER_EXTRA_TAGS` to `not @ci-incompatible`. `test:grid:admin-ui` still runs every scenario in that folder.
+
+Covers: `.cursor/rules/test-framework.mdc`.
+
+## 108. Admin UI smoke is a grid script
+
+Amir Intisar (Equal Experts), 2026-12-14 16:44 UTC, on 38ddaf281e5f
+
+`test:grid:smoke:admin-ui` sits under `test:grid:admin-ui`. It runs `test/features/waste-organisation-admin-ui/` on `wdio.grid.conf.js` with `CUCUMBER_EXTRA_TAGS` set to `@admin-ui-smoke`. It does not set `ENVIRONMENT`. Perf-test, ext-test, and prod are chosen by the caller. `test:grid:admin-ui` still runs every scenario in that folder.
+
+Covers: `.cursor/rules/test-framework.mdc`.
+
+## 109. Admin UI smoke uses one client name
+
+Amir Intisar (Equal Experts), 2026-12-14 16:49 UTC, on 38ddaf281e5f
+
+`ADMIN_UI_SMOKE_CLIENT_NAME` (`TestEnv.adminUiSmokeClientName`) is the name for `the user generates credentials for a new client` when set and not blank. Unset keeps `uniqueClientName()`. `test:grid:smoke:admin-ui` exits before WebdriverIO when the variable is unset or blank. It still does not set `ENVIRONMENT` or the name.
+
+Covers: `.cursor/rules/config-and-paths.mdc`, `.cursor/rules/test-framework.mdc`.
+
+## 110. The admin UI smoke script does not check the client name
+
+Amir Intisar (Equal Experts), 2026-12-14 16:52 UTC, on 38ddaf281e5f
+
+`test:grid:smoke:admin-ui` no longer exits when `ADMIN_UI_SMOKE_CLIENT_NAME` is unset or blank. The variable is already set. The new-client step still uses `TestEnv.adminUiSmokeClientName` when it is set, and `uniqueClientName()` when it is not.
+
+Covers: `.cursor/rules/test-framework.mdc`.
+
+## 111. A smoke client left behind fails the scenario
+
+Amir Intisar (Equal Experts), 2026-12-14 16:54 UTC, on 38ddaf281e5f
+
+After a scenario that created `ADMIN_UI_SMOKE_CLIENT_NAME`, the software-provider After hook still deletes `createdClientId`, then deletes any other listed client with that name, then lists clients again. The scenario fails with `Client <name> was not deleted after the test` when that name is still listed. A scenario that did not create that name still only deletes `createdClientId`.
+
+Covers: `.cursor/rules/config-and-paths.mdc`.
+
+## 112. A 204 client delete is success
+
+Amir Intisar (Equal Experts), 2026-12-14 17:01 UTC, on 38ddaf281e5f
+
+The software-provider After hook no longer lists clients after deleting `createdClientId`. A 204 is a successful delete. A 404 is a client the scenario already deleted in the browser. 200 is also accepted. Any other status fails the scenario with `Deleting client <id> returned <status>`.
+
+Covers: `.cursor/rules/config-and-paths.mdc`.
+
+## 113. Production config is the admin UI values only
+
+Amir Intisar (Equal Experts), 2026-12-14 17:03 UTC, on 38ddaf281e5f
+
+`ENVIRONMENT=prod` loads `test/support/prod.config.json`. It has `adminUiBaseUrl`, `adminUiUsername`, `adminUiDeniedUsername`, `wasteMovementExternalApiBaseUrl` (`https://waste-tracking.api.defra.gov.uk`), and `wasteMovementClientSyncApiBaseUrl`. It has no service auth password. Prod client-sync auth is `CLIENT_SYNC_STS_AUDIENCE`.
+
+Covers: `.cursor/rules/config-and-paths.mdc`, `.cursor/rules/test-framework.mdc`.
+
+## 114. Admin UI smoke redacts Allure secrets
+
+Amir Intisar (Equal Experts), 2026-12-14 18:27 UTC, on 38ddaf281e5f
+
+When `npm_lifecycle_event` is `test:grid:smoke:admin-ui`, Allure request headers replace Basic `Authorization` with `[REDACTED]`, and a client list attachment replaces each `clientName` with `[REDACTED]`. `SmokeAllureReporter` replaces `elementSendKeys` text that is `adminUiPassword` or `adminUiDeniedPassword`, and `getElementText` of `[data-testid="client-secret"]`. `screenshotOnFailure` does not capture `/software-providers/credentials/`. Other runs are unchanged. Bearer tokens stay redacted on every run.
+
+Covers: `.cursor/rules/config-and-paths.mdc`.
