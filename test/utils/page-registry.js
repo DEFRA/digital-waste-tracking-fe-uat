@@ -14,6 +14,7 @@ import AllureReporter from '@wdio/allure-reporter'
 function isChromiumDesktop(context) {
   return (
     !context.testMemory.deviceInfo.includes('Samsung Galaxy') &&
+    !context.testMemory.deviceInfo.includes('iPhone') &&
     (context.testMemory.browserInfo.includes('chrome') ||
       context.testMemory.browserInfo.includes('MicrosoftEdge'))
   )
