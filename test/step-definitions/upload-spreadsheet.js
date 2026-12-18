@@ -82,6 +82,7 @@ When(
     // skip this step for non-chromium browsers
     if (
       !this.testMemory.deviceInfo.includes('Samsung Galaxy') &&
+      !this.testMemory.deviceInfo.includes('iPhone') &&
       (this.testMemory.browserInfo.includes('chrome') ||
         this.testMemory.browserInfo.includes('MicrosoftEdge'))
     ) {
@@ -113,6 +114,7 @@ When(
     )
     if (
       !this.testMemory.deviceInfo.includes('Samsung Galaxy') &&
+      !this.testMemory.deviceInfo.includes('iPhone') &&
       (this.testMemory.browserInfo.includes('chrome') ||
         this.testMemory.browserInfo.includes('MicrosoftEdge'))
     ) {
@@ -126,7 +128,7 @@ When(
         )
     } else {
       AllureReporter.addStep(
-        `⚠️ Skipped due to test limitation: file upload is not supported for non-Chromium browser (${this.testMemory.browserInfo}) — browser.uploadFile() is Chromium-only`,
+        `⚠️ Skipped due to test limitation: file upload is not supported for iphone and non-Chromium browser (${this.testMemory.browserInfo}) — browser.uploadFile() is Chromium-only`,
         undefined,
         Status.SKIPPED
       )

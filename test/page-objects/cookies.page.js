@@ -91,6 +91,11 @@ class CookiesPage extends Page {
           'Used to sign in with Defra ID',
           'When you close your browser'
         ],
+        [
+          'authenticity_token',
+          'Validates that the request is from our site',
+          'When you close your browser'
+        ],
         ['lang', 'Remembers your language choice', '400 days'],
         [
           'cookie_preferences_set',
