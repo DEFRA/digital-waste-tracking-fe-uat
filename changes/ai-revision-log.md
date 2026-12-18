@@ -843,3 +843,11 @@ Amir Intisar (Equal Experts), 2026-12-16 18:47 UTC, on fd247eb46be2
 `test/support/ext-test.config.json` includes `wasteMovementExternalApiBaseUrl`: `https://waste-movement-external-api.api.ext-test.cdp-int.defra.cloud`. The same host pattern is already in the dev, test, and perf-test support files.
 
 Covers: `.cursor/rules/config-and-paths.mdc`.
+
+## 116. iPhone sessions skip spreadsheet upload
+
+Padmaja, 2026-12-18 14:20 UTC, on 2a98127026b4
+
+Spreadsheet upload now skips when `deviceInfo` contains `iPhone`, the same way it already skipped when `deviceInfo` contains `Samsung Galaxy`. The upload and update steps in `test/step-definitions/upload-spreadsheet.js` call `UploadSpreadsheetPage.uploadSpreadsheet` only when the device is neither of those and `browserInfo` contains `chrome` or `MicrosoftEdge`. `isChromiumDesktop` in `test/utils/page-registry.js` uses the same check, so the `Upload successful` and `Spreadsheet update successful` page checks skip on iPhone as well. Desktop Chrome and Edge still upload. The cookies page assertion for `authenticity_token` is unchanged suite behaviour and is not part of this section.
+
+Covers: BrowserStack smoke and compatibility runs. No Cursor rule previously named the Samsung Galaxy or iPhone upload skip.
