@@ -169,16 +169,17 @@ async function registerAndLoginViaStub(context) {
   // ToDo: when the free period ends beyond september 30th 2026
   // below code needs to be uncommented
   // if (!context.testMemory.tags.includes('@serviceCharge')) {
-  //   const response1 =
-  //     await context.testMemory.apis.wasteOrganisationBackendAPI.updateOrganisationDetails(
-  //       context.testMemory.organisationId, {
-  //         "organisation": {
-  //           "disableAfter": '2027-09-30T00:00:00.000Z',
-  //         }
-  //       }
-  //     )
-  //   expect(response1.statusCode).toBe(200)
-  //   await MyAccountHomePage.refreshPage()
+  const response1 =
+    await context.testMemory.apis.wasteOrganisationBackendAPI.updateOrganisationDetails(
+      context.testMemory.organisationId,
+      {
+        organisation: {
+          disableAfter: '2028-01-31T00:00:00.000Z'
+        }
+      }
+    )
+  expect(response1.statusCode).toBe(200)
+  await MyAccountHomePage.refreshPage()
   // }
 }
 

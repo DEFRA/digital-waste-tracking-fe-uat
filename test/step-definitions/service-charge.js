@@ -4,6 +4,11 @@ import { When, Then } from '@wdio/cucumber-framework'
 import GovPayPage from '../page-objects/gov-pay.page.js'
 import MyAccountHomePage from '../page-objects/my-account-home.page.js'
 import ServiceChargePaymentDetailsPage from '../page-objects/service-charge-payment-details.page.js'
+import NextActionPage from '../page-objects/next-action.page.js'
+import DownloadSpreadsheetPage from '../page-objects/download-spreadsheet.page.js'
+import UploadSpreadsheetPage from '../page-objects/upload-spreadsheet.page.js'
+import UploadSuccessfulPage from '../page-objects/upload-successful.page.js'
+import ManageApiCodePage from '../page-objects/manage-api-code.page.js'
 
 When(
   'the user continues to pay the service charge',
@@ -79,8 +84,45 @@ Then(
 )
 
 When(
-  'the service charge is due',
-  /** @this {import('../types/globals.js').CucumberWorld} */ async function () {}
+  /^the service charge is( not)? (due|overdue)( in (\d+) month)?( for the organisation)?$/,
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
+    notDue,
+    dueState,
+    dueInMonths,
+    forTheOrganisation
+  ) {
+    const disableAfterDate = new Date()
+    if (notDue) {
+      disableAfterDate.setFullYear(disableAfterDate.getFullYear() + 1)
+      this.testMemory.organisationDisableAfter = disableAfterDate.toISOString()
+    } else if (dueState === 'overdue') {
+      disableAfterDate.setFullYear(disableAfterDate.getFullYear() - 1)
+      this.testMemory.organisationDisableAfter = disableAfterDate.toISOString()
+    } else if (dueInMonths) {
+      disableAfterDate.setUTCMonth(
+        disableAfterDate.getUTCMonth() + Number(dueInMonths)
+      )
+      disableAfterDate.setUTCHours(0, 0, 0, 0)
+      this.testMemory.dueByDate = disableAfterDate.toISOString()
+    } else {
+      disableAfterDate.setUTCMonth(disableAfterDate.getUTCMonth() + 2)
+      disableAfterDate.setUTCHours(0, 0, 0, 0)
+      this.testMemory.dueByDate = disableAfterDate.toISOString()
+    }
+    const response =
+      await this.testMemory.apis.wasteOrganisationBackendAPI.updateOrganisationDetails(
+        this.testMemory.organisationId,
+        {
+          organisation: {
+            disableAfter: disableAfterDate.toISOString()
+          }
+        }
+      )
+    expect(response.statusCode).toBe(200)
+    if (!forTheOrganisation) {
+      await MyAccountHomePage.refreshPage()
+    }
+  }
 )
 
 When(
@@ -321,5 +363,53 @@ Then(
         this.testMemory.defraIdMockUserId,
         this.testMemory.paymentServicePeriodStart
       )
+  }
+)
+
+Then(
+  'the user should see a {string} on {string}',
+  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
+    benner,
+    page
+  ) {
+    if (page === 'account home page') {
+      this.testMemory.currentPage = MyAccountHomePage
+      await this.testMemory.currentPage.open()
+    } else if (page === 'next action page') {
+      this.testMemory.currentPage = NextActionPage
+      await this.testMemory.currentPage.open()
+    } else if (page === 'download page') {
+      this.testMemory.currentPage = DownloadSpreadsheetPage
+      await this.testMemory.currentPage.open()
+    } else if (page === 'upload page' || page === 'update page') {
+      const mode = page === 'upload page' ? 'upload' : 'update'
+      await NextActionPage.open()
+      await NextActionPage.selectNextAction(
+        mode === 'upload' ? 'uploadSpreadsheet' : 'updateSpreadsheet'
+      )
+      await UploadSpreadsheetPage.verifyUserIsOnUploadSpreadsheetPage(mode)
+      this.testMemory.currentPage = UploadSpreadsheetPage
+    } else if (page === 'upload successful page') {
+      await NextActionPage.open()
+      await NextActionPage.selectNextAction('uploadSpreadsheet')
+      await UploadSpreadsheetPage.verifyUserIsOnUploadSpreadsheetPage()
+      await UploadSpreadsheetPage.uploadSpreadsheet('Test1-spreadsheet.xlsx')
+      await UploadSuccessfulPage.verifyUserIsOnUploadSuccessfulPage()
+      this.testMemory.currentPage = UploadSuccessfulPage
+    } else if (page === 'api code page') {
+      this.testMemory.currentPage = ManageApiCodePage
+      await this.testMemory.currentPage.open()
+    }
+    if (benner === 'payment approaching banner') {
+      await this.testMemory.currentPage.verifyPaymentApproachingBannerIsDisplayed(
+        this.testMemory.dueByDate,
+        this.testMemory.organisationName
+      )
+    } else if (benner === 'payment overdue banner') {
+      await this.testMemory.currentPage.verifyPaymentOverdueBannerIsDisplayed(
+        this.testMemory.organisationName
+      )
+    }
+    await browser.takeScreenshot()
   }
 )

@@ -212,4 +212,7 @@ export class TestMemory {
 
   /** @type {string|undefined} */
   adminPath
+
+  /** @type {string|undefined} */
+  dueByDate
 }

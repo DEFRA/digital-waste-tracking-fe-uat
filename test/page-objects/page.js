@@ -15,6 +15,10 @@ class Page {
     sharedUsersLanguagePreference = lang === 'Welsh' ? 'cy' : 'en'
   }
 
+  get paymentBanner() {
+    return $('.govuk-notification-banner')
+  }
+
   get usersLanguagePreference() {
     return sharedUsersLanguagePreference
   }
@@ -455,6 +459,34 @@ class Page {
     )
     expect(gaCookie).toBeUndefined()
     expect(gaContainerCookie).toBeUndefined()
+  }
+
+  async verifyPaymentApproachingBannerIsDisplayed(dueByDate, organisationName) {
+    const dueBy = new Date(dueByDate).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC'
+    })
+    await expect(this.paymentBanner).toBeDisplayed()
+    await expect(this.paymentBanner).toHaveText(
+      [
+        'Important',
+        `Pay your annual service charge for ${organisationName} by ${dueBy} so you can keep reporting waste movements.`,
+        'If you need help or have a question about the service charge, call 03000 203 781.'
+      ].join('\n')
+    )
+  }
+
+  async verifyPaymentOverdueBannerIsDisplayed(organisationName) {
+    await expect(this.paymentBanner).toBeDisplayed()
+    await expect(this.paymentBanner).toHaveText(
+      [
+        'Important',
+        `Pay your annual service charge for ${organisationName} so you can report waste movements.`,
+        'If you need help or have a question about service charge, call 03000 203 781'
+      ].join('\n')
+    )
   }
 }
 

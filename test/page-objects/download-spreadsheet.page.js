@@ -14,6 +14,10 @@ class DownloadSpreadsheetPage extends Page {
   expectedFileName = 'receipt-of-waste-template-v1.1.xlsx'
   downloadButtonSelector = 'a[data-testid="download-spreadsheet-button"]'
 
+  open() {
+    return super.open('/download-spreadsheet')
+  }
+
   // locators
   get downloadButton() {
     return $(this.downloadButtonSelector)

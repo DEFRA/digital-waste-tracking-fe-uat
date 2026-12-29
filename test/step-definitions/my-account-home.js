@@ -72,7 +72,7 @@ Then(
       const month = endDate.toLocaleDateString('en-GB', { month: 'long' })
       const year = endDate.getFullYear()
       await MyAccountHomePage.verifyServiceChargeStatus(
-        `Service charge\nPaid\nNext payment due ${month} ${year}. Pay Now.`
+        `Service charge\nPaid\nNext payment due ${month} ${year}. Pay now.`
       )
     } else {
       await MyAccountHomePage.verifyServiceChargeStatus(
