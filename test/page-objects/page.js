@@ -15,6 +15,9 @@ class Page {
     sharedUsersLanguagePreference = lang === 'Welsh' ? 'cy' : 'en'
   }
 
+  /**
+   * @returns {ReturnType<typeof $>}
+   */
   get paymentBanner() {
     return $('.govuk-notification-banner')
   }

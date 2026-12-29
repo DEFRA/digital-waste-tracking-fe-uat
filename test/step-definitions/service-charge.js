@@ -410,6 +410,5 @@ Then(
         this.testMemory.organisationName
       )
     }
-    await browser.takeScreenshot()
   }
 )
