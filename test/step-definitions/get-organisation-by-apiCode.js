@@ -82,33 +82,6 @@ Given(
   }
 )
 
-Given(
-  /^the service charge is( not)? due for the organisation$/,
-  /** @this {import('../types/globals.js').CucumberWorld} */ async function (
-    flag
-  ) {
-    const oneYearFromNow = new Date()
-    if (flag && flag.includes('not')) {
-      oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1)
-      this.testMemory.organisationDisableAfter = oneYearFromNow.toISOString()
-    } else {
-      oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() - 1)
-      this.testMemory.organisationDisableAfter = oneYearFromNow.toISOString()
-    }
-
-    const response =
-      await this.testMemory.apis.wasteOrganisationBackendAPI.updateOrganisationDetails(
-        this.testMemory.organisationId,
-        {
-          organisation: {
-            disableAfter: oneYearFromNow.toISOString()
-          }
-        }
-      )
-    expect(response.statusCode).toBe(200)
-  }
-)
-
 Then(
   'a payment required error response should be returned',
   /** @this {import('../types/globals.js').CucumberWorld} */ async function () {

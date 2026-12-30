@@ -24,6 +24,6 @@ Feature: Get organisation by API Code endpoint validation
   @issue=DR-49 @defra-id-stub @defra-id-real
   Scenario: Appropriate error message must be returned for a user who has not paid their service charge after free service period has ended
     Given a waste receiving organisation is registered
-    And the service charge is due for the organisation
+    And the service charge is overdue for the organisation
     When the get-organisation-by-apiCode endpoint is called with apiCode of above organisation
     Then a payment required error response should be returned

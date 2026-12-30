@@ -64,19 +64,23 @@ Then(
   /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
     await MyAccountHomePage.open()
     await MyAccountHomePage.verifyUserIsOnMyAccountHomePage()
-    const endDate = new Date(
-      this.testMemory.serviceChargeDueDate ??
+    const dueDate = new Date(
+      this.testMemory.organisationDisableAfter ??
         this.testEnv.govPayServiceFreePeriodEnd
     )
-    if (new Date() < endDate) {
-      const month = endDate.toLocaleDateString('en-GB', { month: 'long' })
-      const year = endDate.getFullYear()
+    const month = dueDate.toLocaleDateString('en-GB', { month: 'long' })
+    const year = dueDate.getFullYear()
+    if (new Date() < dueDate) {
       await MyAccountHomePage.verifyServiceChargeStatus(
-        `Service charge\nPaid\nNext payment due ${month} ${year}. Pay Now.`
+        `Service charge\nPaid\nNext payment due ${month} ${year}. Pay now.`
       )
     } else {
+      dueDate.setFullYear(dueDate.getFullYear() + 1)
+      const endMonth = dueDate.toLocaleDateString('en-GB', { month: 'long' })
+      const endYear = dueDate.getFullYear()
+      await MyAccountHomePage.refreshPage()
       await MyAccountHomePage.verifyServiceChargeStatus(
-        `Service charge\nPayment due`
+        `Service charge\nPayment due\nFor period ${month} ${year} to ${endMonth} ${endYear}. Pay now`
       )
     }
   }
