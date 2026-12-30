@@ -99,33 +99,38 @@ When(
     dueInMonths,
     forTheOrganisation
   ) {
-    const disableAfterDate = new Date()
-    if (notDue) {
-      disableAfterDate.setFullYear(disableAfterDate.getFullYear() + 1)
-    } else if (dueState === 'overdue') {
-      disableAfterDate.setFullYear(disableAfterDate.getFullYear() - 1)
-    } else if (dueInMonths) {
-      disableAfterDate.setUTCMonth(
-        disableAfterDate.getUTCMonth() + Number(dueInMonths)
-      )
-      disableAfterDate.setUTCHours(0, 0, 0, 0)
-      this.testMemory.dueByDate = disableAfterDate.toISOString()
-    } else {
-      disableAfterDate.setUTCMonth(disableAfterDate.getUTCMonth() + 2)
-      disableAfterDate.setUTCHours(0, 0, 0, 0)
-      this.testMemory.dueByDate = disableAfterDate.toISOString()
-    }
-    const response =
-      await this.testMemory.apis.wasteOrganisationBackendAPI.updateOrganisationDetails(
-        this.testMemory.organisationId,
-        {
-          organisation: {
-            disableAfter: disableAfterDate.toISOString()
+    if (!this.testMemory.tags.includes('@defra-id-real')) {
+      const disableAfterDate = new Date()
+      if (notDue) {
+        disableAfterDate.setFullYear(disableAfterDate.getFullYear() + 1)
+      } else if (dueState === 'overdue') {
+        // disableAfterDate.setFullYear(disableAfterDate.getFullYear() - 1)
+        disableAfterDate.setUTCMonth(disableAfterDate.getUTCMonth() - 2)
+        disableAfterDate.setUTCHours(0, 0, 0, 0)
+        this.testMemory.dueByDate = disableAfterDate.toISOString()
+      } else if (dueInMonths) {
+        disableAfterDate.setUTCMonth(
+          disableAfterDate.getUTCMonth() + Number(dueInMonths)
+        )
+        disableAfterDate.setUTCHours(0, 0, 0, 0)
+        this.testMemory.dueByDate = disableAfterDate.toISOString()
+      } else {
+        disableAfterDate.setUTCMonth(disableAfterDate.getUTCMonth() + 2)
+        disableAfterDate.setUTCHours(0, 0, 0, 0)
+        this.testMemory.dueByDate = disableAfterDate.toISOString()
+      }
+      const response =
+        await this.testMemory.apis.wasteOrganisationBackendAPI.updateOrganisationDetails(
+          this.testMemory.organisationId,
+          {
+            organisation: {
+              disableAfter: disableAfterDate.toISOString()
+            }
           }
-        }
-      )
-    expect(response.statusCode).toBe(200)
-    this.testMemory.organisationDisableAfter = disableAfterDate.toISOString()
+        )
+      expect(response.statusCode).toBe(200)
+      this.testMemory.organisationDisableAfter = disableAfterDate.toISOString()
+    }
   }
 )
 
