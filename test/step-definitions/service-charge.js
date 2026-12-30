@@ -9,6 +9,7 @@ import DownloadSpreadsheetPage from '../page-objects/download-spreadsheet.page.j
 import UploadSpreadsheetPage from '../page-objects/upload-spreadsheet.page.js'
 import UploadSuccessfulPage from '../page-objects/upload-successful.page.js'
 import ManageApiCodePage from '../page-objects/manage-api-code.page.js'
+import { scenarioUsesDefraIdStub } from './defra-id.js'
 
 When(
   'the user continues to pay the service charge',
@@ -99,7 +100,7 @@ When(
     dueInMonths,
     forTheOrganisation
   ) {
-    if (!this.testMemory.tags.includes('@defra-id-real')) {
+    if (scenarioUsesDefraIdStub(this)) {
       const disableAfterDate = new Date()
       if (notDue) {
         disableAfterDate.setFullYear(disableAfterDate.getFullYear() + 1)
@@ -109,9 +110,7 @@ When(
         disableAfterDate.setUTCHours(0, 0, 0, 0)
         this.testMemory.dueByDate = disableAfterDate.toISOString()
       } else if (dueInMonths) {
-        disableAfterDate.setUTCMonth(
-          disableAfterDate.getUTCMonth() + Number(dueInMonths)
-        )
+        disableAfterDate.setUTCDate(disableAfterDate.getUTCDate() + 14)
         disableAfterDate.setUTCHours(0, 0, 0, 0)
         this.testMemory.dueByDate = disableAfterDate.toISOString()
       } else {

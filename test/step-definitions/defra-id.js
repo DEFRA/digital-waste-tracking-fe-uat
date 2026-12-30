@@ -217,7 +217,7 @@ async function registerAndLoginAnotherUserViaDefraIdStub(context) {
   await loginAnotherUserOfSameOrganisation(context)
 }
 
-function scenarioUsesDefraIdStub(world) {
+export function scenarioUsesDefraIdStub(world) {
   const tags = world.testMemory.tags
   const hasStub = tags.includes('@defra-id-stub')
   const hasReal = tags.includes('@defra-id-real')

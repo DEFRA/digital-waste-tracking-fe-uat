@@ -75,6 +75,7 @@ Then(
         `Service charge\nPaid\nNext payment due ${month} ${year}. Pay now.`
       )
     } else {
+      dueDate.setFullYear(dueDate.getFullYear() + 1)
       const endMonth = dueDate.toLocaleDateString('en-GB', { month: 'long' })
       const endYear = dueDate.getFullYear()
       await MyAccountHomePage.refreshPage()
