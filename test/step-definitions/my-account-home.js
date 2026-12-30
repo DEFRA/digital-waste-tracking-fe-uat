@@ -65,7 +65,7 @@ Then(
     await MyAccountHomePage.open()
     await MyAccountHomePage.verifyUserIsOnMyAccountHomePage()
     const endDate = new Date(
-      this.testMemory.serviceChargeDueDate ??
+      this.testMemory.organisationDisableAfter ??
         this.testEnv.govPayServiceFreePeriodEnd
     )
     if (new Date() < endDate) {

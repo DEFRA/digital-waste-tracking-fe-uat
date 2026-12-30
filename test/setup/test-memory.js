@@ -124,9 +124,6 @@ export class TestMemory {
   nextPaymentDueDate
 
   /** @type {string|undefined} */
-  serviceChargeDueDate
-
-  /** @type {string|undefined} */
   spreadsheetFileName
 
   /** @type {string|undefined} */

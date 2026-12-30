@@ -28,7 +28,9 @@ When(
   'the user allowed to review the service charge details',
   /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
     await ReviewServiceChargePage.verifyUserIsOnReviewServiceChargePage(
-      this.testEnv.govPayServiceFreePeriodEnd
+      this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
   }
 )
@@ -46,7 +48,9 @@ When(
     await MyAccountHomePage.verifyUserIsOnMyAccountHomePage()
     await PayServiceChargePage.open()
     await PayServiceChargePage.continueToGovPay(
-      this.testEnv.govPayServiceFreePeriodEnd
+      this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
 
     this.testMemory.uniquePaymentReference =
@@ -60,7 +64,9 @@ When(
   /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
     await PayServiceChargePage.open()
     await PayServiceChargePage.continueToGovPay(
-      this.testEnv.govPayServiceFreePeriodEnd
+      this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
   }
 )
@@ -70,7 +76,9 @@ When(
   /** @this {import('../types/globals.js').CucumberWorld} */ async function () {
     await PayServiceChargePage.openInNewTab()
     await PayServiceChargePage.continueToGovPay(
-      this.testEnv.govPayServiceFreePeriodEnd
+      this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
   }
 )
@@ -94,10 +102,8 @@ When(
     const disableAfterDate = new Date()
     if (notDue) {
       disableAfterDate.setFullYear(disableAfterDate.getFullYear() + 1)
-      this.testMemory.organisationDisableAfter = disableAfterDate.toISOString()
     } else if (dueState === 'overdue') {
       disableAfterDate.setFullYear(disableAfterDate.getFullYear() - 1)
-      this.testMemory.organisationDisableAfter = disableAfterDate.toISOString()
     } else if (dueInMonths) {
       disableAfterDate.setUTCMonth(
         disableAfterDate.getUTCMonth() + Number(dueInMonths)
@@ -119,9 +125,7 @@ When(
         }
       )
     expect(response.statusCode).toBe(200)
-    if (!forTheOrganisation) {
-      await MyAccountHomePage.refreshPage()
-    }
+    this.testMemory.organisationDisableAfter = disableAfterDate.toISOString()
   }
 )
 
@@ -138,7 +142,9 @@ When(
     await PayServiceChargePage.verifyUserIsOnPayServiceChargePage()
     await PayServiceChargePage.continueToPayServiceCharge()
     await ReviewServiceChargePage.verifyUserIsOnReviewServiceChargePage(
-      this.testEnv.govPayServiceFreePeriodEnd
+      this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
     await ReviewServiceChargePage.continueToMakePayment()
 
@@ -172,7 +178,9 @@ When(
     await PayServiceChargePage.verifyUserIsOnPayServiceChargePage()
     await PayServiceChargePage.continueToPayServiceCharge()
     await ReviewServiceChargePage.verifyUserIsOnReviewServiceChargePage(
-      this.testEnv.govPayServiceFreePeriodEnd
+      this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
     await ReviewServiceChargePage.continueToMakePayment()
 
@@ -221,7 +229,11 @@ Then(
           this.testMemory.organisationId,
           this.testMemory.defraIdMockUserId
         )
-      const endDate = new Date(this.testEnv.govPayServiceFreePeriodEnd)
+      const endDate = new Date(
+        this.testMemory.organisationDisableAfter
+          ? this.testMemory.organisationDisableAfter
+          : this.testEnv.govPayServiceFreePeriodEnd
+      )
       endDate.setFullYear(endDate.getFullYear() + 1)
       expect(organisationDetails.json.organisation.disableAfter).toBe(
         endDate.toISOString()
@@ -277,7 +289,9 @@ Then(
     await PayServiceChargePage.verifyUserIsOnPayServiceChargePage()
     await PayServiceChargePage.continueToPayServiceCharge()
     await ReviewServiceChargePage.verifyUserIsOnReviewServiceChargePage(
-      this.testEnv.govPayServiceFreePeriodEnd
+      this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
     await ReviewServiceChargePage.continueToMakePayment()
     const uniquePaymentReference = await GovPayPage.verifyUserIsOnGovPayPage()

@@ -30,9 +30,9 @@ Feature: Welsh Language Support
   @defra-id-stub
   Scenario Outline: User must be displayed with Welsh content in gov pay, if users preference is Welsh
     Given a user is logged in to the waste receiver registration portal using a "Gov UK" account
+    When the service charge is due for the organisation
     And user switches to "Welsh" language
     And user should see his preference changed to "Welsh"
-    When the service charge is due
     And user pays the service charge using a valid "<card_brand>" "<card_type>" card "<card_number>"
     And the user should be redirected to "payment-confirmation" page
     Then the payment should be "successful"
