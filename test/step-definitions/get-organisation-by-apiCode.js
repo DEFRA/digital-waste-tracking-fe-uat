@@ -40,6 +40,8 @@ Then(
     expect(this.testMemory.response.statusCode).toBe(200)
     expect(this.testMemory.response.json.metaData.disableAfter).toBe(
       this.testMemory.organisationDisableAfter
+        ? this.testMemory.organisationDisableAfter
+        : this.testEnv.govPayServiceFreePeriodEnd
     )
     this.testMemory.defraOrganisationId =
       this.testMemory.response.json.defraCustomerOrganisationId
